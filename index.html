@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="hi" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Smart Construction OS - Construction Management Platform for Workers, Contractors &amp; Builders">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Smart Construction OS</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-layer">
+        <div class="bg-gradient"></div>
+        <div class="bg-particles" id="particles"></div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" id="app">
+
+        <!-- ========== TOP BAR ========== -->
+        <header class="top-bar" id="topBar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 20h20"/>
+                        <path d="M5 20V8l7-5 7 5v12"/>
+                        <path d="M9 20v-6h6v6"/>
+                    </svg>
+                </div>
+                <span class="logo-text" data-i18n="appName">Smart Construction</span>
+            </div>
+
+            <!-- Language Selector -->
+            <div class="lang-selector" id="langSelector">
+                <button class="lang-btn" id="langBtn" type="button" aria-label="Select Language">
+                    <span class="lang-flag" id="langFlag">🇮🇳</span>
+                    <span class="lang-label" id="langLabel">हिंदी</span>
+                    <svg class="lang-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="lang-dropdown" id="langDropdown">
+                    <button class="lang-option" type="button" data-lang="hi">
+                        <span class="lang-option-flag">🇮🇳</span>
+                        <span>हिंदी</span>
+                        <span class="lang-check" id="check-hi">✓</span>
+                    </button>
+                    <button class="lang-option" type="button" data-lang="mr">
+                        <span class="lang-option-flag">🇮🇳</span>
+                        <span>मराठी</span>
+                        <span class="lang-check" id="check-mr"></span>
+                    </button>
+                    <button class="lang-option" type="button" data-lang="en">
+                        <span class="lang-option-flag">🇬🇧</span>
+                        <span>English</span>
+                        <span class="lang-check" id="check-en"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ========== SCREEN 1: ROLE SELECT ========== -->
+        <main class="screen active" id="screenRoleSelect">
+            <section class="hero-section">
+                <div class="hero-icon-wrap">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="6" width="20" height="12" rx="2"/>
+                        <path d="M12 2v4"/>
+                        <path d="M2 10h20"/>
+                        <circle cx="8" cy="14" r="1"/>
+                        <circle cx="16" cy="14" r="1"/>
+                    </svg>
+                </div>
+                <h1 class="hero-title" data-i18n="welcome">स्वागत है</h1>
+                <p class="hero-subtitle" data-i18n="chooseRole">आप कौन हैं? चुनें</p>
+            </section>
+
+            <!-- Role Cards -->
+            <section class="role-cards">
+                <button class="role-card worker-card" id="roleWorker" type="button" aria-label="Worker">
+                    <div class="role-icon-box worker-icon">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 18h20"/><path d="M4 18v-2a8 8 0 0 1 16 0v2"/><path d="M12 6V4"/><circle cx="12" cy="13" r="2"/>
+                        </svg>
+                    </div>
+                    <div class="role-text">
+                        <span class="role-label" data-i18n="worker">मैं मजदूर हूँ</span>
+                        <span class="role-sublabel" data-i18n="workerDesc">दिहाड़ी / मिस्त्री</span>
+                    </div>
+                    <div class="role-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </button>
+
+                <button class="role-card contractor-card" id="roleContractor" type="button" aria-label="Contractor">
+                    <div class="role-icon-box contractor-icon">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div class="role-text">
+                        <span class="role-label" data-i18n="contractor">मैं ठेकेदार हूँ</span>
+                        <span class="role-sublabel" data-i18n="contractorDesc">काम देने वाला</span>
+                    </div>
+                    <div class="role-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </button>
+
+                <button class="role-card builder-card" id="roleBuilder" type="button" aria-label="Builder">
+                    <div class="role-icon-box builder-icon">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/>
+                        </svg>
+                    </div>
+                    <div class="role-text">
+                        <span class="role-label" data-i18n="builder">मैं बिल्डर हूँ</span>
+                        <span class="role-sublabel" data-i18n="builderDesc">प्रोजेक्ट मालिक</span>
+                    </div>
+                    <div class="role-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </button>
+            </section>
+
+            <footer class="screen-footer">
+                <p class="footer-text" data-i18n="poweredBy">Smart Construction OS द्वारा संचालित</p>
+            </footer>
+        </main>
+
+        <!-- ========== SCREEN 2: LOGIN / REGISTER ========== -->
+        <main class="screen" id="screenLogin">
+            <button class="back-btn" id="backBtn" type="button" aria-label="Back">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+
+            <section class="login-section">
+                <!-- Role badge -->
+                <div class="selected-role-badge" id="selectedRoleBadge">
+                    <span class="badge-icon" id="badgeIcon"></span>
+                    <span class="badge-label" id="badgeLabel"></span>
+                </div>
+
+                <h2 class="login-title" id="loginTitle" data-i18n="loginTitle">लॉगिन करें</h2>
+                <p class="login-subtitle" id="loginSubtitle" data-i18n="loginSubtitle">अपनी ID और पासवर्ड डालें</p>
+
+                <!-- Error / Success message -->
+                <div class="form-message" id="formMessage"></div>
+
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <div class="input-group">
+                        <div class="input-icon-left">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <input type="text" id="inputUserId" class="form-input" data-placeholder-i18n="idPlaceholder" placeholder="यूज़र ID" autocomplete="username">
+                    </div>
+
+                    <!-- Name field (only shown in register mode) -->
+                    <div class="input-group" id="nameGroup" style="display:none;">
+                        <div class="input-icon-left">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <input type="text" id="inputName" class="form-input" data-placeholder-i18n="namePlaceholder" placeholder="अपना नाम" autocomplete="name">
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-icon-left">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <input type="password" id="inputPassword" class="form-input" data-placeholder-i18n="passwordPlaceholder" placeholder="पासवर्ड" autocomplete="current-password">
+                        <button type="button" class="toggle-pass-btn" id="togglePass1" aria-label="Show password">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Confirm Password (only register mode) -->
+                    <div class="input-group" id="confirmPassGroup" style="display:none;">
+                        <div class="input-icon-left">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <input type="password" id="inputConfirmPassword" class="form-input" data-placeholder-i18n="confirmPasswordPlaceholder" placeholder="पासवर्ड दोबारा डालें" autocomplete="new-password">
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button class="primary-btn" id="actionBtn" type="button">
+                    <span class="btn-text" id="btnText" data-i18n="login">लॉगिन करें</span>
+                    <div class="btn-loader" id="btnLoader"></div>
+                    <svg class="btn-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+
+                <!-- Switch login/register -->
+                <button class="switch-mode-btn" id="switchModeBtn" type="button" data-i18n="switchToRegister">नया अकाउंट बनाएं</button>
+            </section>
+
+            <footer class="screen-footer">
+                <p class="footer-text footer-secure">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span data-i18n="secure">आपकी जानकारी सुरक्षित है</span>
+                </p>
+            </footer>
+        </main>
+
+        <!-- ========== SCREEN 3: DASHBOARD (SUCCESS) ========== -->
+        <main class="screen" id="screenDashboard">
+            <div class="dashboard-welcome">
+                <div class="success-icon">
+                    <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </div>
+                <h2 class="dashboard-title" data-i18n="welcomeIn">स्वागत है!</h2>
+                <p class="dashboard-subtitle" id="dashboardRole"></p>
+                <p class="dashboard-username" id="dashboardUsername"></p>
+                <button class="primary-btn" id="logoutBtn" type="button" style="margin-top:24px;">
+                    <span class="btn-text" data-i18n="logout">लॉगआउट</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts: i18n first, then app logic -->
+    <script src="i18n.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
