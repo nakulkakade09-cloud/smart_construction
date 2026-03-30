@@ -7,6 +7,7 @@
 const translations = {
   hi: {
     appName: "Smart Construction",
+    greeting: "नमस्ते",
     welcome: "स्वागत है",
     chooseRole: "आप कौन हैं? चुनें",
     worker: "मैं मजदूर हूँ",
@@ -47,9 +48,36 @@ const translations = {
     errorInvalidLogin: "गलत ID या पासवर्ड",
     successRegistered: "रजिस्टर हो गया! अब लॉगिन करें",
     logout: "लॉगआउट",
+    statusText: "अपना आज का टारगेट सेट करें",
+    todaysTarget: "आज का टारगेट (₹)",
+    achieved: "कमाई",
+    achieved_label: "कमाई",
+    remaining: "बाकी",
+    expenses_label: "खर्च",
+    profitLabel: "कुल मुनाफा",
+    saveRecord: "आज का रिकॉर्ड सेव करें",
+    history: "पिछला रिकॉर्ड",
+    noRecords: "कोई रिकॉर्ड नहीं",
+    performance: "प्रदर्शन ग्राफ",
+    searchInvoice: "सर्च (ID, GST, Date)...",
+    newInvoice: "+ नया इनवॉइस",
+    noInvoices: "कोई इनवॉइस नहीं है",
+    newInvoiceTitle: "नया इनवॉइस",
+    tabPhotoOnly: "फोटो",
+    tabManualEntry: "मैनुअल",
+    uploadPhotoRequired: "कैमरा से फोटो लें या अपलोड करें",
+    aiScanningMsg: "AI स्कैन कर रहा है...",
+    supplierName: "सप्लायर का नाम",
+    materialName: "सामग्री",
+    amountPlaceholder: "रकम (₹)",
+    gstPlaceholder: "GST नंबर (वैकल्पिक)",
+    uploadPhotoOptional: "फोटो (वैकल्पिक)",
+    saveInvoice: "सेव करें",
+    cancelBtn: "रद्द करें",
   },
   mr: {
     appName: "Smart Construction",
+    greeting: "नमस्कार",
     welcome: "स्वागत आहे",
     chooseRole: "तुम्ही कोण आहात? निवडा",
     worker: "मी मजूर आहे",
@@ -90,9 +118,36 @@ const translations = {
     errorInvalidLogin: "चुकीची ID किंवा पासवर्ड",
     successRegistered: "नोंदणी झाली! आता लॉगिन करा",
     logout: "लॉगआउट",
+    statusText: "तुमचा आजचा टार्गेट सेट करा",
+    todaysTarget: "आजचा टार्गेट (₹)",
+    achieved: "कमाई",
+    achieved_label: "कमाई",
+    remaining: "उर्वरित",
+    expenses_label: "खर्च",
+    profitLabel: "एकूण नफा",
+    saveRecord: "आजचा रेकॉर्ड सेव करा",
+    history: "मागील रेकॉर्ड",
+    noRecords: "कोणताही रेकॉर्ड नाही",
+    performance: "कामगिरी ग्राफ",
+    searchInvoice: "शोधा (ID, GST, Date)...",
+    newInvoice: "+ नवीन इनव्हॉइस",
+    noInvoices: "कोणतेही इनव्हॉइस नाहीत",
+    newInvoiceTitle: "नवीन इनव्हॉइस",
+    tabPhotoOnly: "फोटो",
+    tabManualEntry: "मॅन्युअल",
+    uploadPhotoRequired: "कॅमेऱ्यातून फोटो घ्या किंवा अपलोड करा",
+    aiScanningMsg: "AI स्कॅन करत आहे...",
+    supplierName: "सप्लायरचे नाव",
+    materialName: "सामग्री",
+    amountPlaceholder: "रक्कम (₹)",
+    gstPlaceholder: "GST नंबर (पर्यायी)",
+    uploadPhotoOptional: "फोटो (पर्यायी)",
+    saveInvoice: "सेव करा",
+    cancelBtn: "रद्द करा",
   },
   en: {
     appName: "Smart Construction",
+    greeting: "Hello",
     welcome: "Welcome",
     chooseRole: "Who are you? Select your role",
     worker: "I am a Worker",
@@ -133,11 +188,37 @@ const translations = {
     errorInvalidLogin: "Wrong ID or password",
     successRegistered: "Registered! Now login",
     logout: "Logout",
+    statusText: "Set today's target",
+    todaysTarget: "Today's Target (₹)",
+    achieved: "Achieved",
+    achieved_label: "Achieved",
+    remaining: "Remaining",
+    expenses_label: "Expenses",
+    profitLabel: "Profit",
+    saveRecord: "Save Today's Record",
+    history: "History",
+    noRecords: "No records",
+    performance: "Performance",
+    searchInvoice: "Search (ID, GST, Date)...",
+    newInvoice: "+ New Invoice",
+    noInvoices: "No invoices found",
+    newInvoiceTitle: "New Invoice",
+    tabPhotoOnly: "Photo Only",
+    tabManualEntry: "Manual Entry",
+    uploadPhotoRequired: "Upload Photo (Required)",
+    aiScanningMsg: "AI Scanning Text...",
+    supplierName: "Supplier Name",
+    materialName: "Material Name",
+    amountPlaceholder: "Amount (₹)",
+    gstPlaceholder: "GST Number (Optional)",
+    uploadPhotoOptional: "Upload Photo (Optional)",
+    saveInvoice: "Save Invoice",
+    cancelBtn: "Cancel",
   }
 };
 
 // Current language - load from localStorage or default to Hindi
-let currentLang = localStorage.getItem('smartConstructionLang') || 'hi';
+let currentLang = localStorage.getItem('lang') || 'hi';
 
 /**
  * Get a translation string by key, with optional placeholder replacements
@@ -182,30 +263,31 @@ function updateAllTranslations() {
  */
 function setLanguage(lang) {
   currentLang = lang;
-  localStorage.setItem('smartConstructionLang', lang);
+  localStorage.setItem('lang', lang);
 
-  // Update the language button display
-  var langLabel = document.getElementById('langLabel');
-  var langFlagEl = document.getElementById('langFlag');
-  if (langLabel) langLabel.textContent = translations[lang].langName;
-  if (langFlagEl) langFlagEl.textContent = translations[lang].langFlag;
-
-  // Update check marks in dropdown
+  // Update active pill styling for new UX
   var langs = ['hi', 'mr', 'en'];
   for (var i = 0; i < langs.length; i++) {
-    var check = document.getElementById('check-' + langs[i]);
-    if (check) check.textContent = (langs[i] === lang) ? '✓' : '';
+    var pill = document.getElementById('pill-' + langs[i]);
+    if (pill) {
+      if (langs[i] === lang) {
+        pill.classList.add('active');
+      } else {
+        pill.classList.remove('active');
+      }
+    }
   }
 
   // Update ALL translatable text on the page
   updateAllTranslations();
 
-  // Close the dropdown
-  var dropdown = document.getElementById('langDropdown');
-  if (dropdown) dropdown.classList.remove('open');
-
   // Update dashboard role text if applicable
   if (typeof updateDashboardRole === 'function') {
     updateDashboardRole();
+  }
+
+  // Re-render finance history with updated language labels
+  if (typeof renderFinanceHistory === 'function') {
+    renderFinanceHistory();
   }
 }

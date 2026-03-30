@@ -55,30 +55,12 @@ document.addEventListener('DOMContentLoaded', function () {
   // Create background particles
   createParticles();
 
-  // ---- Language dropdown ----
-  var langBtn = document.getElementById('langBtn');
-  var langDropdown = document.getElementById('langDropdown');
-
-  langBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    langDropdown.classList.toggle('open');
-  });
-
-  // Close dropdown on outside click
+  // ---- Language dropdown: close on outside click ----
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.lang-selector')) {
-      langDropdown.classList.remove('open');
+      document.getElementById('langDropdown').classList.remove('open');
     }
   });
-
-  // Language option clicks
-  var langOptions = document.querySelectorAll('.lang-option');
-  for (var i = 0; i < langOptions.length; i++) {
-    langOptions[i].addEventListener('click', function () {
-      var lang = this.getAttribute('data-lang');
-      setLanguage(lang);
-    });
-  }
 
   // ---- Role card clicks ----
   document.getElementById('roleWorker').addEventListener('click', function () { selectRole('worker'); });
@@ -322,6 +304,27 @@ function handleAction() {
         var dashUser = document.getElementById('dashboardUsername');
         dashUser.textContent = result.user.name || userId;
         updateDashboardRole();
+
+        // Reveal correct dashboard section based on role
+        var workerSection = document.getElementById('workerDashboardSection');
+        var contractorSection = document.getElementById('contractorDashboardSection');
+        if (workerSection && contractorSection) {
+            if (selectedRole === 'worker') {
+                workerSection.style.display = 'block';
+                contractorSection.style.display = 'none';
+                // Show saved history on login
+                if (typeof renderFinanceHistory === 'function') {
+                    renderFinanceHistory();
+                }
+            } else {
+                workerSection.style.display = 'none';
+                contractorSection.style.display = 'block';
+                if (typeof renderInvoices === 'function') {
+                    renderInvoices();
+                }
+            }
+        }
+
         if (navigator.vibrate) navigator.vibrate([30, 80, 30]);
         switchScreen('screenLogin', 'screenDashboard');
       } else {
@@ -379,3 +382,443 @@ function goToHome() {
     }
   }, 350);
 }
+
+// ============ WORKER DASHBOARD (PROFIT SYSTEM) ============
+
+// Render finance history from localStorage
+function renderFinanceHistory() {
+    var container = document.getElementById('financeHistoryList');
+    if (!container) return;
+
+    var data = [];
+    try {
+        data = JSON.parse(localStorage.getItem('workerData')) || [];
+    } catch (e) {
+        data = [];
+    }
+
+    container.innerHTML = '';
+
+    if (data.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:13px; padding:10px;" data-i18n="noRecords">' + t('noRecords') + '</div>';
+        return;
+    }
+
+    // Show records in reverse order (newest first)
+    var reversed = data.slice().reverse();
+    for (var i = 0; i < reversed.length; i++) {
+        var rec = reversed[i];
+        var profitVal = Number(rec.profit) || 0;
+        var profitColor = profitVal >= 0 ? '#22c55e' : '#ef4444';
+        var profitSign = profitVal >= 0 ? '+' : '-';
+
+        var item = document.createElement('div');
+        item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:8px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color);';
+        item.innerHTML =
+            '<div style="display:flex; flex-direction:column; gap:2px;">' +
+                '<span style="font-size:13px; font-weight:600; color:var(--text-primary);">' + (rec.date || '') + '</span>' +
+                '<span style="font-size:11px; color:var(--text-muted);">' + (rec.time || '') + '</span>' +
+            '</div>' +
+            '<div style="display:flex; gap:14px; align-items:center;">' +
+                '<div style="text-align:center;">' +
+                    '<div style="font-size:10px; color:var(--text-muted);">' + t('achieved') + '</div>' +
+                    '<div style="font-size:13px; font-weight:600; color:#22c55e;">₹' + (rec.earned || 0) + '</div>' +
+                '</div>' +
+                '<div style="text-align:center;">' +
+                    '<div style="font-size:10px; color:var(--text-muted);">' + t('expenses_label') + '</div>' +
+                    '<div style="font-size:13px; font-weight:600; color:#ef4444;">₹' + (rec.expenses || 0) + '</div>' +
+                '</div>' +
+                '<div style="text-align:center;">' +
+                    '<div style="font-size:10px; color:var(--text-muted);">' + t('profitLabel') + '</div>' +
+                    '<div style="font-size:13px; font-weight:700; color:' + profitColor + ';">' + profitSign + '₹' + Math.abs(profitVal) + '</div>' +
+                '</div>' +
+            '</div>';
+        container.appendChild(item);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const inputTarget = document.getElementById('inputTarget');
+    const inputAchieved = document.getElementById('inputAchieved');
+    const inputExpenses = document.getElementById('inputExpenses');
+    const lblAchieved = document.getElementById('lblAchieved');
+    const lblRemaining = document.getElementById('lblRemaining');
+    const progressFill = document.getElementById('progressFill');
+    const resultAmount = document.getElementById('resultAmount');
+    const saveDailyRecordBtn = document.getElementById('saveDailyRecordBtn');
+    
+    function updateWorkerDashboard() {
+        if (!inputTarget || !inputAchieved || !inputExpenses) return;
+        
+        let target = Number(inputTarget.value) || 0;
+        let achieved = Number(inputAchieved.value) || 0;
+        let expenses = Number(inputExpenses.value) || 0;
+        
+        // Update labels
+        if (lblAchieved) lblAchieved.textContent = '₹' + achieved;
+        
+        let remaining = target - achieved;
+        if (remaining < 0) remaining = 0;
+        if (lblRemaining) lblRemaining.textContent = '₹' + remaining;
+        
+        // Update progress bar
+        let percent = target > 0 ? (achieved / target) * 100 : 0;
+        if (percent > 100) percent = 100;
+        if (progressFill) progressFill.style.width = percent + '%';
+        
+        // Calculate Profit/Loss
+        let profit = achieved - expenses;
+        if (resultAmount) {
+            resultAmount.textContent = '₹ ' + Math.abs(profit);
+            resultAmount.className = 'result-amount ' + (profit >= 0 ? 'profit' : 'loss');
+            if (profit < 0) {
+               resultAmount.textContent = '- ₹ ' + Math.abs(profit); 
+            }
+        }
+    }
+    
+    if (inputTarget) inputTarget.addEventListener('input', updateWorkerDashboard);
+    if (inputAchieved) inputAchieved.addEventListener('input', updateWorkerDashboard);
+    if (inputExpenses) inputExpenses.addEventListener('input', updateWorkerDashboard);
+
+    // ---- SAVE TODAY'S RECORD ----
+    if (saveDailyRecordBtn) {
+        saveDailyRecordBtn.addEventListener('click', function () {
+            var target = Number(inputTarget.value) || 0;
+            var earned = Number(inputAchieved.value) || 0;
+            var expenses = Number(inputExpenses.value) || 0;
+            var profit = earned - expenses;
+
+            var record = {
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                target: target,
+                earned: earned,
+                expenses: expenses,
+                profit: profit
+            };
+
+            // Get existing data, append, and save
+            var data = [];
+            try {
+                data = JSON.parse(localStorage.getItem('workerData')) || [];
+            } catch (e) {
+                data = [];
+            }
+            data.push(record);
+            localStorage.setItem('workerData', JSON.stringify(data));
+
+            // Re-render history
+            renderFinanceHistory();
+
+            // Visual feedback — brief button color change
+            saveDailyRecordBtn.style.background = '#22c55e';
+            saveDailyRecordBtn.querySelector('.btn-text').textContent = '✓ ' + t('saveRecord');
+            setTimeout(function () {
+                saveDailyRecordBtn.style.background = '';
+                saveDailyRecordBtn.querySelector('.btn-text').textContent = t('saveRecord');
+            }, 1500);
+
+            // Reset inputs for next entry
+            inputTarget.value = '';
+            inputAchieved.value = '';
+            inputExpenses.value = '';
+            updateWorkerDashboard();
+        });
+    }
+    
+    // Initial update
+    updateWorkerDashboard();
+
+    // Render saved history on page load
+    renderFinanceHistory();
+});
+
+// ============ INVOICE MANAGEMENT ============
+var currentInvoiceMode = 'photo'; // 'photo' or 'manual'
+
+function getInvoices() {
+    try {
+        return JSON.parse(localStorage.getItem('smartConstructionInvoices')) || [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveInvoices(invoices) {
+    localStorage.setItem('smartConstructionInvoices', JSON.stringify(invoices));
+}
+
+function toBase64(file) {
+    return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = function () { resolve(reader.result); };
+        reader.onerror = function (error) { reject(error); };
+    });
+}
+
+function renderInvoices(searchQuery = '') {
+    var invoicesContainer = document.getElementById('invoicesContainer');
+    var noInvoicesMsg = document.getElementById('noInvoicesMsg');
+    if (!invoicesContainer || !noInvoicesMsg) return;
+
+    var invoices = getInvoices();
+    
+    if (searchQuery) {
+        invoices = invoices.filter(function(inv) {
+            return (inv.id && inv.id.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                   (inv.supplier && inv.supplier.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                   (inv.material && inv.material.toLowerCase().includes(searchQuery.toLowerCase()));
+        });
+    }
+
+    invoicesContainer.innerHTML = '';
+
+    if (invoices.length === 0) {
+        noInvoicesMsg.style.display = 'flex';
+    } else {
+        noInvoicesMsg.style.display = 'none';
+        
+        invoices.slice().reverse().forEach(function(inv) {
+            var card = document.createElement('div');
+            card.className = 'glass-panel';
+            card.style.padding = '16px';
+            card.style.display = 'flex';
+            card.style.gap = '16px';
+            card.style.alignItems = 'center';
+            card.style.background = 'var(--bg-card)';
+            card.style.border = '1px solid var(--border-color)';
+            card.style.borderRadius = '12px';
+            
+            var imgHtml = '';
+            if (inv.image) {
+                imgHtml = `<img src="${inv.image}" style="width:60px; height:60px; object-fit:cover; border-radius:8px; flex-shrink:0; border:1px solid var(--border-color);">`;
+            } else {
+                imgHtml = `<div style="width:60px; height:60px; border-radius:8px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--border-color);">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                           </div>`;
+            }
+
+            var dateStr = new Date(inv.date).toLocaleDateString('hi-IN', {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute:'2-digit'
+            });
+
+            card.innerHTML = `
+                ${imgHtml}
+                <div style="flex:1;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <span style="font-weight:700; color:var(--text-primary); font-size:15px;">${inv.id}</span>
+                        <span style="font-weight:700; color:var(--accent-blue);">₹ ${inv.amount || 0}</span>
+                    </div>
+                    ${inv.supplier ? `<div style="font-size:13px; color:var(--text-secondary); margin-bottom:2px;">Supplier: ${inv.supplier}</div>` : ''}
+                    ${inv.material ? `<div style="font-size:13px; color:var(--text-secondary); margin-bottom:2px;">Material: ${inv.material}</div>` : ''}
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">${dateStr}</div>
+                </div>
+            `;
+            invoicesContainer.appendChild(card);
+        });
+    }
+}
+
+function showInvoiceError(msg) {
+    var invMsg = document.getElementById('invFormMessage');
+    if(invMsg) {
+        invMsg.textContent = msg;
+        invMsg.className = 'form-message error';
+        invMsg.style.display = 'block';
+    }
+}
+
+function hideInvoiceError() {
+    var invMsg = document.getElementById('invFormMessage');
+    if(invMsg) invMsg.style.display = 'none';
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    var createBtn = document.getElementById('createInvoiceBtn');
+    var cancelBtn = document.getElementById('cancelInvoiceBtn');
+    var saveBtn = document.getElementById('saveInvoiceBtn');
+    
+    var listArea = document.getElementById('invoiceListArea');
+    var formArea = document.getElementById('invoiceFormArea');
+    
+    var tabPhoto = document.getElementById('tabPhotoOnly');
+    var tabManual = document.getElementById('tabManualForm');
+    var modePhoto = document.getElementById('modePhotoOnly');
+    var modeManual = document.getElementById('modeManualForm');
+    
+    var searchInput = document.getElementById('searchInvoiceInput');
+    if(searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            renderInvoices(e.target.value);
+        });
+    }
+    
+    if (createBtn) {
+        createBtn.addEventListener('click', function() {
+            listArea.style.display = 'none';
+            formArea.style.display = 'block';
+            createBtn.style.display = 'none';
+            hideInvoiceError();
+            
+            // clear inputs
+            if(document.getElementById('invImagePhotoMode')) {
+                document.getElementById('invImagePhotoMode').value = '';
+                document.getElementById('invImagePreviewPhotoMode').style.display = 'none';
+                document.getElementById('invImagePreviewPhotoMode').src = '';
+            }
+            if(document.getElementById('invSupplier')) document.getElementById('invSupplier').value = '';
+            if(document.getElementById('invMaterial')) document.getElementById('invMaterial').value = '';
+            if(document.getElementById('invAmount')) document.getElementById('invAmount').value = '';
+            if(document.getElementById('invGst')) document.getElementById('invGst').value = '';
+            if(document.getElementById('invImageManualMode')) {
+                document.getElementById('invImageManualMode').value = '';
+                document.getElementById('invImagePreviewManualMode').style.display = 'none';
+                document.getElementById('invImagePreviewManualMode').src = '';
+            }
+        });
+    }
+    
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function() {
+            formArea.style.display = 'none';
+            listArea.style.display = 'block';
+            createBtn.style.display = 'block';
+        });
+    }
+    
+    if (tabPhoto && tabManual) {
+        tabPhoto.addEventListener('click', function() {
+            currentInvoiceMode = 'photo';
+            modePhoto.style.display = 'block';
+            modeManual.style.display = 'none';
+            tabPhoto.style.background = 'var(--bg-input-focus)';
+            tabPhoto.style.color = 'var(--accent-blue)';
+            tabManual.style.background = 'transparent';
+            tabManual.style.color = 'var(--text-muted)';
+            hideInvoiceError();
+        });
+        
+        tabManual.addEventListener('click', function() {
+            currentInvoiceMode = 'manual';
+            modePhoto.style.display = 'none';
+            modeManual.style.display = 'block';
+            tabManual.style.background = 'var(--bg-input-focus)';
+            tabManual.style.color = 'var(--accent-blue)';
+            tabPhoto.style.background = 'transparent';
+            tabPhoto.style.color = 'var(--text-muted)';
+            hideInvoiceError();
+        });
+    }
+    
+    // File input previews
+    var invImagePhotoMode = document.getElementById('invImagePhotoMode');
+    var invImagePreviewPhotoMode = document.getElementById('invImagePreviewPhotoMode');
+    if (invImagePhotoMode) {
+        invImagePhotoMode.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(evt) {
+                    invImagePreviewPhotoMode.src = evt.target.result;
+                    invImagePreviewPhotoMode.style.display = 'block';
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+    }
+
+    var invImageManualMode = document.getElementById('invImageManualMode');
+    var invImagePreviewManualMode = document.getElementById('invImagePreviewManualMode');
+    if (invImageManualMode) {
+        invImageManualMode.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(evt) {
+                    invImagePreviewManualMode.src = evt.target.result;
+                    invImagePreviewManualMode.style.display = 'block';
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+    }
+    
+    // Save invoice
+    if (saveBtn) {
+        saveBtn.addEventListener('click', async function() {
+            hideInvoiceError();
+            saveBtn.disabled = true;
+            saveBtn.style.opacity = '0.7';
+            
+            var newInvoice = {
+                id: 'INV' + Date.now(),
+                date: new Date().toISOString()
+            };
+            
+            if (currentInvoiceMode === 'photo') {
+                var fileInput = document.getElementById('invImagePhotoMode');
+                if (!fileInput.files || fileInput.files.length === 0) {
+                    showInvoiceError('कृपया फोटो अपलोड करें / Please upload a photo');
+                    saveBtn.disabled = false;
+                    saveBtn.style.opacity = '1';
+                    return;
+                }
+                
+                try {
+                    newInvoice.image = await toBase64(fileInput.files[0]);
+                } catch(e) {
+                    showInvoiceError('Error processing image');
+                    saveBtn.disabled = false;
+                    saveBtn.style.opacity = '1';
+                    return;
+                }
+            } else {
+                var supplier = document.getElementById('invSupplier').value.trim();
+                var material = document.getElementById('invMaterial').value.trim();
+                var amount = document.getElementById('invAmount').value.trim();
+                var fileInputManual = document.getElementById('invImageManualMode');
+                
+                if (!supplier || !amount) {
+                    showInvoiceError('कृपया सप्लायर का नाम और रकम भरें / Supplier and Amount are required.');
+                    saveBtn.disabled = false;
+                    saveBtn.style.opacity = '1';
+                    return;
+                }
+                
+                newInvoice.supplier = supplier;
+                newInvoice.material = material;
+                newInvoice.amount = Number(amount);
+                
+                if (fileInputManual.files && fileInputManual.files.length > 0) {
+                    try {
+                        newInvoice.image = await toBase64(fileInputManual.files[0]);
+                    } catch(e) {
+                        showInvoiceError('Error processing image');
+                        saveBtn.disabled = false;
+                        saveBtn.style.opacity = '1';
+                        return;
+                    }
+                }
+            }
+            
+            // Save to DB
+            var invoices = getInvoices();
+            invoices.push(newInvoice);
+            saveInvoices(invoices);
+            
+            // Reset and go back to list
+            formArea.style.display = 'none';
+            listArea.style.display = 'block';
+            createBtn.style.display = 'block';
+            renderInvoices();
+            
+            saveBtn.disabled = false;
+            saveBtn.style.opacity = '1';
+        });
+    }
+});
