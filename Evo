@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Evolution Roadmap</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f4f4;
+    }
+
+    .timeline {
+      max-width: 400px;
+      margin: auto;
+    }
+
+    .step {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-left: 5px solid gray;
+      border-radius: 8px;
+    }
+
+    .completed { border-color: green; }
+    .progress { border-color: orange; }
+    .upcoming { border-color: gray; }
+
+    button {
+      padding: 5px 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2 style="text-align:center;">Evolution Roadmap</h2>
+
+<div class="timeline" id="timeline"></div>
+
+<div style="text-align:center;">
+  <input type="text" id="title" placeholder="Step Title">
+  <select id="status">
+    <option value="completed">Completed</option>
+    <option value="progress">In Progress</option>
+    <option value="upcoming">Upcoming</option>
+  </select>
+  <button onclick="addStep()">Add Step</button>
+</div>
+
+<script>
+let steps = [
+  {title: "Idea", status: "completed"},
+  {title: "Development", status: "progress"},
+  {title: "Launch", status: "upcoming"}
+];
+
+function render() {
+  let timeline = document.getElementById("timeline");
+  timeline.innerHTML = "";
+
+  steps.forEach(step => {
+    let div = document.createElement("div");
+    div.className = "step " + step.status;
+    div.innerHTML = `<h3>${step.title}</h3><p>${step.status}</p>`;
+    timeline.appendChild(div);
+  });
+}
+
+function addStep() {
+  let title = document.getElementById("title").value;
+  let status = document.getElementById("status").value;
+
+  if(title === "") return alert("Enter title");
+
+  steps.push({title, status});
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
