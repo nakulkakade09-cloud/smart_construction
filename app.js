@@ -308,6 +308,15 @@ function handleAction() {
         // Reveal correct dashboard section based on role
         var workerSection = document.getElementById('workerDashboardSection');
         var contractorSection = document.getElementById('contractorDashboardSection');
+        var cashFlowSection = document.getElementById('cashFlowSection');
+        var bottomNav = document.getElementById('bottomNav');
+        var navInvoices = document.getElementById('navInvoices');
+        var navHire = document.getElementById('navHire');
+        var dashContent = document.querySelector('.dashboard-content');
+
+        // Hide cash flow by default
+        if (cashFlowSection) cashFlowSection.style.display = 'none';
+
         if (workerSection && contractorSection) {
             if (selectedRole === 'worker') {
                 workerSection.style.display = 'block';
@@ -316,16 +325,40 @@ function handleAction() {
                 if (typeof renderFinanceHistory === 'function') {
                     renderFinanceHistory();
                 }
+                // Hide invoices and hire tabs for workers
+                if (navInvoices) navInvoices.style.display = 'none';
+                if (navHire) navHire.style.display = 'none';
             } else {
                 workerSection.style.display = 'none';
                 contractorSection.style.display = 'block';
                 if (typeof renderInvoices === 'function') {
                     renderInvoices();
                 }
+                // Show invoices and hire tabs for contractor/builder
+                if (navInvoices) navInvoices.style.display = 'flex';
+                if (navHire) navHire.style.display = 'flex';
             }
         }
 
+        // Show bottom nav
+        if (bottomNav) bottomNav.style.display = 'flex';
+        // Add padding for bottom nav
+        if (dashContent) dashContent.classList.add('dashboard-content-with-nav');
+        // Reset nav to dashboard tab
+        if (typeof window.switchDashboardTab === 'function') {
+           window.switchDashboardTab('dashboard');
+        } else {
+           var navDash = document.getElementById('navDashboard');
+           var navCF = document.getElementById('navCashFlow');
+           if (navDash) navDash.classList.add('active');
+           if (navCF) navCF.classList.remove('active');
+           if (navInvoices) navInvoices.classList.remove('active');
+           if (navHire) navHire.classList.remove('active');
+        }
+
         if (navigator.vibrate) navigator.vibrate([30, 80, 30]);
+        // Show SOS button
+        if (typeof sosShowButton === 'function') sosShowButton();
         switchScreen('screenLogin', 'screenDashboard');
       } else {
         showMessage(t(result.error), 'error');
@@ -370,6 +403,13 @@ function shakeEl(el) {
 function goToHome() {
   selectedRole = null;
   clearForm();
+  // Hide bottom nav
+  var bottomNav = document.getElementById('bottomNav');
+  if (bottomNav) bottomNav.style.display = 'none';
+  var dashContent = document.querySelector('.dashboard-content');
+  if (dashContent) dashContent.classList.remove('dashboard-content-with-nav');
+  // Hide SOS button
+  if (typeof sosHideButton === 'function') sosHideButton();
   switchScreen('screenDashboard', 'screenRoleSelect');
 
   setTimeout(function () {

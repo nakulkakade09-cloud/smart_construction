@@ -17,6 +17,7 @@
         rel="stylesheet">
 
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="hiring.css">
 </head>
 
 <body>
@@ -495,13 +496,433 @@
                     </div>
                 </div> <!-- End Contractor Dashboard Section -->
 
+                <!-- ================= CASH FLOW SECTION ================= -->
+                <div id="cashFlowSection" style="display:none;">
+
+                    <!-- Overview Cards -->
+                    <div class="cf-overview">
+                        <div class="cf-balance-card glass-panel">
+                            <div class="cf-balance-label" data-i18n="totalBalance">कुल बैलेंस</div>
+                            <div class="cf-balance-amount" id="cfTotalBalance">₹ 0</div>
+                            <div class="cf-balance-trend" id="cfBalanceTrend">
+                                <span class="cf-trend-icon" id="cfTrendIcon">↗</span>
+                                <span class="cf-trend-text" id="cfTrendText"></span>
+                            </div>
+                        </div>
+
+                        <div class="cf-today-cards">
+                            <div class="cf-stat-card cf-stat-income glass-panel">
+                                <div class="cf-stat-icon-wrap cf-income-icon-wrap">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="7 13 12 8 17 13"/><line x1="12" y1="8" x2="12" y2="20"/></svg>
+                                </div>
+                                <div class="cf-stat-label" data-i18n="todayIncome">आज की आमदनी</div>
+                                <div class="cf-stat-value cf-income-val" id="cfTodayIncome">₹ 0</div>
+                            </div>
+                            <div class="cf-stat-card cf-stat-expense glass-panel">
+                                <div class="cf-stat-icon-wrap cf-expense-icon-wrap">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><polyline points="7 11 12 16 17 11"/><line x1="12" y1="16" x2="12" y2="4"/></svg>
+                                </div>
+                                <div class="cf-stat-label" data-i18n="todayExpense">आज का खर्च</div>
+                                <div class="cf-stat-value cf-expense-val" id="cfTodayExpense">₹ 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Summary -->
+                    <div class="cf-monthly glass-panel">
+                        <p class="card-label" data-i18n="monthlySummary">मासिक सारांश</p>
+                        <div class="cf-monthly-row">
+                            <div class="cf-monthly-item">
+                                <span class="cf-monthly-dot cf-dot-green"></span>
+                                <span data-i18n="monthlyIncome">मासिक आमदनी</span>
+                                <strong class="cf-income-val" id="cfMonthlyIncome">₹ 0</strong>
+                            </div>
+                            <div class="cf-monthly-item">
+                                <span class="cf-monthly-dot cf-dot-red"></span>
+                                <span data-i18n="monthlyExpense">मासिक खर्च</span>
+                                <strong class="cf-expense-val" id="cfMonthlyExpense">₹ 0</strong>
+                            </div>
+                        </div>
+                        <!-- Mini Bar Chart -->
+                        <div class="cf-mini-chart">
+                            <div class="cf-mini-bar-wrap">
+                                <div class="cf-mini-bar cf-mini-bar-income" id="cfMiniBarIncome"></div>
+                            </div>
+                            <div class="cf-mini-bar-wrap">
+                                <div class="cf-mini-bar cf-mini-bar-expense" id="cfMiniBarExpense"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Income vs Expense Chart -->
+                    <div class="chart-card glass-panel">
+                        <p class="card-label" data-i18n="incomeVsExpense">आमदनी बनाम खर्च</p>
+                        <div class="cf-chart-wrapper">
+                            <canvas id="cfChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Add Transaction Button -->
+                    <button class="primary-btn cf-add-btn" id="cfAddTxnBtn" type="button" style="background:var(--accent-blue); box-shadow:0 4px 16px rgba(59,130,246,0.3);">
+                        <span class="btn-text" data-i18n="addTransaction">+ नया लेनदेन</span>
+                    </button>
+
+                    <!-- Transaction Form (Hidden by default) -->
+                    <div class="cf-txn-form glass-panel" id="cfTxnForm" style="display:none;">
+                        <h3 class="cf-form-title" data-i18n="addTransaction">+ नया लेनदेन</h3>
+
+                        <!-- Type Toggle -->
+                        <div class="cf-type-toggle">
+                            <button class="cf-type-btn cf-type-income active" id="cfTypeIncome" type="button" data-i18n="income">आमदनी</button>
+                            <button class="cf-type-btn cf-type-expense" id="cfTypeExpense" type="button" data-i18n="expense">खर्च</button>
+                        </div>
+
+                        <!-- Amount -->
+                        <div class="input-group">
+                            <div class="input-icon-left" style="color:var(--text-muted); font-weight:800; font-size:18px;">₹</div>
+                            <input type="number" id="cfTxnAmount" class="form-input" data-placeholder-i18n="amount" placeholder="रकम (₹)" style="font-size:18px; font-weight:700;">
+                        </div>
+
+                        <!-- Category -->
+                        <div class="cf-categories" id="cfCategoryList">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <!-- Date -->
+                        <div class="input-group">
+                            <div class="input-icon-left">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            </div>
+                            <input type="date" id="cfTxnDate" class="form-input">
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="input-group">
+                            <div class="input-icon-left">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </div>
+                            <input type="text" id="cfTxnNotes" class="form-input" data-placeholder-i18n="notes" placeholder="नोट्स">
+                        </div>
+
+                        <!-- Form message -->
+                        <div class="form-message" id="cfFormMessage"></div>
+
+                        <!-- Form Actions -->
+                        <button class="primary-btn" id="cfSaveTxnBtn" type="button" style="background:var(--accent-blue); box-shadow:0 4px 16px rgba(59,130,246,0.3);">
+                            <span class="btn-text" data-i18n="saveTxn">सेव करें</span>
+                        </button>
+                        <button class="switch-mode-btn" id="cfCancelTxnBtn" type="button" style="width:100%; text-align:center; display:block; margin-top:8px; color:var(--text-muted);" data-i18n="cancelTxn">रद्द करें</button>
+                    </div>
+
+                    <!-- Transaction History -->
+                    <div class="glass-panel cf-history-panel">
+                        <p class="card-label" data-i18n="transactionHistory">लेनदेन इतिहास</p>
+
+                        <!-- Search -->
+                        <div class="input-group cf-search-group">
+                            <div class="input-icon-left" style="color:var(--text-muted);">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            </div>
+                            <input type="text" id="cfSearchInput" class="form-input" data-placeholder-i18n="searchTxn" placeholder="लेनदेन खोजें..." style="padding-left:8px; font-size:13px;">
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="cf-filters">
+                            <select id="cfFilterType" class="cf-filter-select">
+                                <option value="all" data-i18n-opt="allTypes">सभी प्रकार</option>
+                                <option value="income" data-i18n-opt="income">आमदनी</option>
+                                <option value="expense" data-i18n-opt="expense">खर्च</option>
+                            </select>
+                            <select id="cfFilterCategory" class="cf-filter-select">
+                                <option value="all" data-i18n-opt="allCategories">सभी श्रेणी</option>
+                            </select>
+                        </div>
+
+                        <!-- Transaction List -->
+                        <div class="cf-txn-list" id="cfTxnList">
+                            <div class="cf-no-txn" data-i18n="noTransactions">कोई लेनदेन नहीं</div>
+                        </div>
+                    </div>
+
+                    <!-- Reports Section -->
+                    <div class="glass-panel cf-reports-panel">
+                        <div class="cf-reports-header">
+                            <p class="card-label" data-i18n="reports" style="margin-bottom:0;">रिपोर्ट</p>
+                            <div class="cf-report-tabs">
+                                <button class="cf-report-tab active" id="cfReportWeekly" type="button" data-i18n="weeklyReport">साप्ताहिक</button>
+                                <button class="cf-report-tab" id="cfReportMonthly" type="button" data-i18n="monthlyReport">मासिक</button>
+                            </div>
+                        </div>
+
+                        <div class="cf-report-stats">
+                            <div class="cf-report-stat">
+                                <span class="cf-report-stat-label" data-i18n="totalIncome">कुल आमदनी</span>
+                                <span class="cf-report-stat-value cf-income-val" id="cfReportIncome">₹ 0</span>
+                            </div>
+                            <div class="cf-report-stat">
+                                <span class="cf-report-stat-label" data-i18n="totalExpenses">कुल खर्च</span>
+                                <span class="cf-report-stat-value cf-expense-val" id="cfReportExpense">₹ 0</span>
+                            </div>
+                            <div class="cf-report-stat cf-report-net">
+                                <span class="cf-report-stat-label" data-i18n="netCashFlow">शुद्ध कैश फ्लो</span>
+                                <span class="cf-report-stat-value" id="cfReportNet">₹ 0</span>
+                            </div>
+                            <div class="cf-report-stat">
+                                <span class="cf-report-stat-label" data-i18n="transactions">लेनदेन</span>
+                                <span class="cf-report-stat-value" id="cfReportCount">0</span>
+                            </div>
+                            <div class="cf-report-stat">
+                                <span class="cf-report-stat-label" data-i18n="dailyAvg">दैनिक औसत</span>
+                                <span class="cf-report-stat-value" id="cfReportDailyAvg">₹ 0</span>
+                            </div>
+                        </div>
+
+                        <!-- Top Categories -->
+                        <p class="card-label" style="margin-top:16px;" data-i18n="topCategories">शीर्ष श्रेणियाँ</p>
+                        <div class="cf-top-categories" id="cfTopCategories">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <!-- Export CSV -->
+                        <button class="cf-export-btn" id="cfExportCSV" type="button">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span data-i18n="exportCSV">CSV डाउनलोड</span>
+                        </button>
+                    </div>
+
+                </div> <!-- End Cash Flow Section -->
+
             </div>
+
+            <!-- ==========================================
+                 HIRE WORKERS SECTION (Builder/Contractor)
+                 ========================================== -->
+            <section id="hiringSection" class="dashboard-section" style="display: none;">
+                <div class="hiring-header">
+                    <h2 data-i18n="hireTitle">Instant Worker Hiring</h2>
+                </div>
+
+                <!-- Form Section -->
+                <div class="hiring-form-card glass-panel">
+                    <div class="form-group row-group">
+                        <div class="input-half">
+                            <label data-i18n="workerType">Worker Type</label>
+                            <select id="hireWorkerType" class="glass-input">
+                                <option value="skillLabor" data-i18n="skillLabor">Labor</option>
+                                <option value="skillMason" data-i18n="skillMason">Mason</option>
+                                <option value="skillElectrician" data-i18n="skillElectrician">Electrician</option>
+                                <option value="skillPlumber" data-i18n="skillPlumber">Plumber</option>
+                                <option value="skillCarpenter" data-i18n="skillCarpenter">Carpenter</option>
+                            </select>
+                        </div>
+                        <div class="input-half">
+                            <label data-i18n="numWorkers">Number of Workers</label>
+                            <input type="number" id="hireNumWorkers" class="glass-input" min="1" value="1">
+                        </div>
+                    </div>
+
+                    <div class="form-group row-group">
+                        <div class="input-half">
+                            <label data-i18n="workLocation">Location</label>
+                            <input type="text" id="hireLocation" class="glass-input" placeholder="e.g. Pune, Kothrud">
+                        </div>
+                        <div class="input-half">
+                            <label data-i18n="hireDuration">Duration (Days)</label>
+                            <input type="number" id="hireDuration" class="glass-input" min="1" value="1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="hireDate">Date & Time</label>
+                        <input type="datetime-local" id="hireDate" class="glass-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="urgencyLevel">Urgency Level</label>
+                        <div class="urgency-toggle">
+                            <button type="button" class="urgency-btn active" id="urgencyNormal" data-i18n="normal">Normal</button>
+                            <button type="button" class="urgency-btn" id="urgencyUrgent" data-i18n="urgent">Urgent</button>
+                        </div>
+                    </div>
+
+                    <button id="findWorkersBtn" class="primary-btn find-workers-btn" type="button">
+                        <div class="btn-spinner"></div>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span data-i18n="findWorkers">Find Workers</span>
+                    </button>
+                </div>
+
+                <!-- Match Results Overlay / Loading -->
+                <div id="hiringLoader" class="hiring-loader-container" style="display:none;">
+                    <div class="hiring-spinner"></div>
+                    <p data-i18n="matchingWorkers">Matching Workers...</p>
+                </div>
+
+                <!-- Results Section -->
+                <div id="hiringResults" class="hiring-results" style="display:none;">
+                    <div class="hiring-results-header">
+                        <h3 data-i18n="availableWorkers">Available Workers</h3>
+                        <!-- Filters -->
+                        <div class="hiring-filters">
+                            <select id="hireFilterRating" class="glass-input filter-select">
+                                <option value="0" data-i18n="allSkills">All Skills</option>
+                                <option value="4">⭐ 4.0+</option>
+                                <option value="4.5">⭐ 4.5+</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="workerList" class="worker-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Recently Hired -->
+                <div class="recently-hired-section">
+                    <h3 data-i18n="recentlyHired">Recently Hired</h3>
+                    <div id="recentlyHiredList" class="recently-hired-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Navigation Bar -->
+            <nav class="bottom-nav" id="bottomNav" style="display:none;">
+                <button class="bottom-nav-item active" id="navDashboard" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span data-i18n="dashboard">डैशबोर्ड</span>
+                </button>
+                <button class="bottom-nav-item" id="navCashFlow" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span data-i18n="cashFlow">कैश फ्लो</span>
+                </button>
+                <button class="bottom-nav-item" id="navHire" type="button" style="display:none;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <span data-i18n="navHire">Hire</span>
+                </button>
+                <button class="bottom-nav-item" id="navInvoices" type="button" style="display:none;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span data-i18n="invoices">इनवॉइस</span>
+                </button>
+            </nav>
+
         </main>
+
+        <!-- ========== SOS FLOATING BUTTON ========== -->
+        <button class="sos-float-btn" id="sosFloatBtn" type="button" aria-label="SOS Emergency" style="display:none;">
+            <span class="sos-float-text">SOS</span>
+            <div class="sos-pulse-ring"></div>
+            <div class="sos-pulse-ring sos-pulse-ring-2"></div>
+        </button>
+
+        <!-- ========== SOS CONFIRMATION MODAL ========== -->
+        <div class="sos-modal-overlay" id="sosModalOverlay" style="display:none;">
+            <div class="sos-modal">
+                <div class="sos-modal-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                </div>
+                <h3 class="sos-modal-title" id="sosModalTitle" data-i18n="sosConfirmTitle">🚨 Emergency Alert</h3>
+                <p class="sos-modal-msg" id="sosModalMsg" data-i18n="sosConfirmMsg">Are you sure you want to send an emergency alert?</p>
+                <div class="sos-modal-actions">
+                    <button class="sos-modal-confirm" id="sosConfirmBtn" type="button" data-i18n="sosConfirm">Yes, Send!</button>
+                    <button class="sos-modal-cancel" id="sosCancelBtn" type="button" data-i18n="sosCancelBtn">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== SOS ALERT STATUS PANEL ========== -->
+        <div class="sos-status-overlay" id="sosStatusOverlay" style="display:none;">
+            <div class="sos-status-panel">
+                <!-- Close button -->
+                <button class="sos-status-close" id="sosStatusClose" type="button" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+
+                <!-- Success Header -->
+                <div class="sos-success-header">
+                    <div class="sos-success-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <h3 class="sos-success-title" data-i18n="sosAlertSent">🚨 Emergency Alert Sent!</h3>
+                    <p class="sos-success-subtitle" data-i18n="sosStaySafe">Stay safe, help will arrive soon</p>
+                </div>
+
+                <!-- Alert Log -->
+                <div class="sos-alert-log" id="sosAlertLog">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Location -->
+                <div class="sos-location-card" id="sosLocationCard">
+                    <p class="sos-section-label" data-i18n="sosLocation">Your Location</p>
+                    <div class="sos-location-info" id="sosLocationInfo">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Emergency Contacts -->
+                <div class="sos-contacts-card">
+                    <p class="sos-section-label" data-i18n="sosEmergencyContacts">Emergency Contacts</p>
+                    <div class="sos-contact-list">
+                        <a href="tel:+919876543210" class="sos-contact-item">
+                            <div class="sos-contact-icon sos-contact-manager">👷</div>
+                            <div class="sos-contact-info">
+                                <span class="sos-contact-name" data-i18n="sosSiteManagerContact">Site Manager</span>
+                                <span class="sos-contact-number">+91 98765 43210</span>
+                            </div>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </a>
+                        <a href="tel:108" class="sos-contact-item">
+                            <div class="sos-contact-icon sos-contact-ambulance">🚑</div>
+                            <div class="sos-contact-info">
+                                <span class="sos-contact-name" data-i18n="sosAmbulance">Ambulance</span>
+                                <span class="sos-contact-number">108</span>
+                            </div>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </a>
+                        <a href="tel:100" class="sos-contact-item">
+                            <div class="sos-contact-icon sos-contact-police">🚔</div>
+                            <div class="sos-contact-info">
+                                <span class="sos-contact-name" data-i18n="sosPolice">Police</span>
+                                <span class="sos-contact-number">100</span>
+                            </div>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </a>
+                        <a href="tel:101" class="sos-contact-item">
+                            <div class="sos-contact-icon sos-contact-fire">🚒</div>
+                            <div class="sos-contact-info">
+                                <span class="sos-contact-name" data-i18n="sosFireBrigade">Fire Brigade</span>
+                                <span class="sos-contact-number">101</span>
+                            </div>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Alert History -->
+                <div class="sos-history-card">
+                    <p class="sos-section-label" data-i18n="sosAlertHistory">Alert History</p>
+                    <div class="sos-history-list" id="sosHistoryList">
+                        <div class="sos-no-history" data-i18n="sosNoHistory">No alert history</div>
+                    </div>
+                </div>
+
+                <button class="sos-close-panel-btn" id="sosClosePanel" type="button" data-i18n="sosClose">Close</button>
+            </div>
+        </div>
+
     </div>
 
-    <!-- Scripts: i18n first, then app logic -->
+    <!-- Scripts: i18n first, then app logic, then cashflow -->
     <script src="i18n.js"></script>
     <script src="app.js"></script>
+    <script src="cashflow.js"></script>
+    <script src="sos.js"></script>
+    <script src="hiring.js"></script>
 </body>
 
 </html>

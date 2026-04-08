@@ -1,0 +1,786 @@
+/* ==================================================
+   INSTANT WORKER HIRING — Premium SaaS Dashboard UI
+   Complete glassmorphic design with micro-interactions
+   ================================================== */
+
+/* ---------- Dashboard Section Base ---------- */
+.dashboard-section {
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(100vh - 200px);
+  padding: 4px 2px 40px;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* ---------- Hiring Header ---------- */
+.hiring-header {
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.hiring-header h2 {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #f1f5f9, var(--accent-amber));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ---------- Hiring Form Card (Glassmorphism) ---------- */
+.hiring-form-card {
+  padding: 24px;
+  margin-bottom: 24px;
+  background: rgba(30, 41, 59, 0.55);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+}
+
+.hiring-form-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 48px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255,255,255,0.07);
+}
+
+/* ---------- Form Group Layout ---------- */
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.row-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.input-half {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-half label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+/* ---------- Glass Inputs ---------- */
+.glass-input {
+  width: 100%;
+  padding: 13px 16px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: rgba(15, 23, 42, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: all 0.3s var(--ease-out);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.glass-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.glass-input:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.65);
+}
+
+.glass-input:focus {
+  border-color: var(--accent-amber);
+  background: rgba(15, 23, 42, 0.8);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12), 0 0 20px rgba(245, 158, 11, 0.06);
+}
+
+/* Validation error state */
+.glass-input.input-error {
+  border-color: var(--accent-red) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15), 0 0 20px rgba(239, 68, 68, 0.06) !important;
+  animation: shakeInput 0.45s ease-in-out;
+}
+
+@keyframes shakeInput {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+/* Inline error message */
+.field-error-msg {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-red);
+  margin-top: 6px;
+  padding-left: 2px;
+  animation: fadeSlideUp 0.25s ease forwards;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Select dropdown custom arrow */
+select.glass-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+/* Remove number input spinners */
+.glass-input[type=number]::-webkit-outer-spin-button,
+.glass-input[type=number]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+.glass-input[type=number] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* ---------- Urgency Toggle (Pill Style) ---------- */
+.urgency-toggle {
+  display: flex;
+  padding: 4px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-full);
+  gap: 4px;
+  position: relative;
+}
+
+.urgency-btn {
+  flex: 1;
+  padding: 11px 16px;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: var(--radius-full);
+  transition: all 0.35s var(--ease-out);
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.3px;
+}
+
+.urgency-btn:hover:not(.active) {
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.urgency-btn.active {
+  color: white;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Normal active state */
+#urgencyNormal.active {
+  background: linear-gradient(135deg, var(--accent-blue), #6366f1);
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+}
+
+/* Urgent active state */
+#urgencyUrgent.active {
+  background: linear-gradient(135deg, var(--accent-red), #dc2626);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+  animation: urgentPulse 2s ease-in-out infinite;
+}
+
+@keyframes urgentPulse {
+  0%, 100% { box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35); }
+  50%      { box-shadow: 0 4px 24px rgba(239, 68, 68, 0.55); }
+}
+
+/* ---------- Find Workers Button ---------- */
+.find-workers-btn {
+  width: 100%;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 28px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: white;
+  background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+  border-radius: var(--radius-lg);
+  border: none;
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.35);
+  transition: all 0.35s var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+
+.find-workers-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.find-workers-btn:hover {
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: 0 10px 36px rgba(245, 158, 11, 0.45);
+}
+
+.find-workers-btn:hover::before {
+  opacity: 1;
+}
+
+.find-workers-btn:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+}
+
+.find-workers-btn svg {
+  flex-shrink: 0;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.find-workers-btn:hover svg {
+  transform: rotate(15deg) scale(1.1);
+}
+
+/* Button loading state */
+.find-workers-btn.btn-loading {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.find-workers-btn.btn-loading span {
+  opacity: 0;
+}
+
+.find-workers-btn .btn-spinner {
+  display: none;
+  width: 22px;
+  height: 22px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  position: absolute;
+}
+
+.find-workers-btn.btn-loading .btn-spinner {
+  display: block;
+}
+
+.find-workers-btn.btn-loading svg {
+  display: none;
+}
+
+/* ---------- Loader Container ---------- */
+.hiring-loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 50px 0;
+  animation: fadeIn 0.4s var(--ease-out) forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.hiring-spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid rgba(245, 158, 11, 0.15);
+  border-top-color: var(--accent-amber);
+  border-right-color: var(--accent-red);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.15);
+}
+
+.hiring-loader-container p {
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  animation: loadingPulseText 1.8s ease-in-out infinite;
+}
+
+@keyframes loadingPulseText {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+
+/* ---------- Results Section ---------- */
+.hiring-results {
+  animation: fadeSlideIn 0.5s var(--ease-out) forwards;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hiring-results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hiring-results-header h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.hiring-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hiring-filters .filter-select {
+  padding: 8px 32px 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  background-position: right 10px center;
+  width: auto;
+  border-radius: var(--radius-full);
+  background-color: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Worker Cards ---------- */
+.worker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.worker-card {
+  background: rgba(30, 41, 59, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s var(--ease-out);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
+  /* Stagger entrance animation */
+  opacity: 0;
+  transform: translateY(24px);
+  animation: workerCardIn 0.5s var(--ease-out) forwards;
+}
+
+/* Stagger delays applied by nth-child */
+.worker-card:nth-child(1) { animation-delay: 0s; }
+.worker-card:nth-child(2) { animation-delay: 0.08s; }
+.worker-card:nth-child(3) { animation-delay: 0.16s; }
+.worker-card:nth-child(4) { animation-delay: 0.24s; }
+.worker-card:nth-child(5) { animation-delay: 0.32s; }
+.worker-card:nth-child(6) { animation-delay: 0.40s; }
+.worker-card:nth-child(7) { animation-delay: 0.48s; }
+.worker-card:nth-child(8) { animation-delay: 0.56s; }
+
+@keyframes workerCardIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Subtle glow overlay on hover */
+.worker-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.06), transparent 40%);
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.worker-card:hover {
+  border-color: rgba(245, 158, 11, 0.25);
+  background: rgba(30, 41, 59, 0.75);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.worker-card:hover::after {
+  opacity: 1;
+}
+
+/* Urgent card styling */
+.worker-card.urgent-card {
+  border-color: rgba(239, 68, 68, 0.35);
+  background: linear-gradient(145deg, rgba(239, 68, 68, 0.06), rgba(30, 41, 59, 0.7));
+  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.1);
+}
+
+.worker-card.urgent-card:hover {
+  border-color: rgba(239, 68, 68, 0.5);
+  box-shadow: 0 8px 32px rgba(239, 68, 68, 0.15);
+}
+
+.worker-card.urgent-card::after {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.06), transparent 40%);
+}
+
+/* Urgent badge ribbon */
+.worker-badge {
+  position: absolute;
+  top: 14px;
+  right: -28px;
+  background: linear-gradient(135deg, var(--accent-red), #dc2626);
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 4px 32px;
+  transform: rotate(45deg);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 12px rgba(239, 68, 68, 0.4);
+  z-index: 2;
+}
+
+/* ---------- Worker Card Inner Elements ---------- */
+.worker-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.worker-pic {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.1), rgba(139, 92, 246, 0.08));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
+}
+
+.worker-card:hover .worker-pic {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.15);
+}
+
+.worker-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.worker-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+  letter-spacing: -0.2px;
+}
+
+.worker-skill {
+  font-size: 12px;
+  color: var(--accent-blue);
+  font-weight: 600;
+  background: rgba(59, 130, 246, 0.1);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  display: inline-block;
+}
+
+.worker-rating {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-amber);
+  background: rgba(245, 158, 11, 0.12);
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  margin-right: 20px;
+  white-space: nowrap;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.worker-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: rgba(15, 23, 42, 0.35);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.worker-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Hire Button ---------- */
+.worker-hire-btn {
+  background: linear-gradient(135deg, var(--accent-amber), #e88d00);
+  color: #000;
+  font-weight: 800;
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  transition: all 0.3s var(--ease-out);
+  width: 100%;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Shimmer sweep on hover */
+.worker-hire-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.worker-hire-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.4);
+}
+
+.worker-hire-btn:hover:not(:disabled)::before {
+  left: 100%;
+}
+
+.worker-hire-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.worker-hire-btn.booked {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.worker-hire-btn.booked::before {
+  display: none;
+}
+
+/* ---------- Recently Hired Section ---------- */
+.recently-hired-section {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.recently-hired-section h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  letter-spacing: -0.3px;
+}
+
+.recently-hired-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recent-worker-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(30, 41, 59, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  transition: all 0.25s var(--ease-out);
+}
+
+.recent-worker-item:hover {
+  background: rgba(30, 41, 59, 0.65);
+  border-color: rgba(255, 255, 255, 0.1);
+  transform: translateX(4px);
+}
+
+.recent-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.08));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.recent-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.recent-skill {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.rehire-btn {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--accent-blue);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.3s var(--ease-out);
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+
+.rehire-btn:hover {
+  background: var(--accent-blue);
+  color: white;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+  transform: translateY(-1px);
+}
+
+.rehire-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* ---------- Responsive: Mobile ---------- */
+@media (max-width: 480px) {
+  .row-group {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .hiring-form-card {
+    padding: 18px 16px;
+  }
+
+  .hiring-header h2 {
+    font-size: 20px;
+  }
+
+  .find-workers-btn {
+    padding: 15px 20px;
+    font-size: 15px;
+  }
+
+  .worker-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .worker-rating {
+    margin-right: 0;
+  }
+
+  .worker-meta {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .worker-badge {
+    top: 10px;
+    right: -30px;
+    font-size: 8px;
+    padding: 3px 30px;
+  }
+
+  .recent-worker-item {
+    padding: 10px 12px;
+  }
+
+  .rehire-btn {
+    padding: 7px 12px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hiring-form-card {
+    padding: 14px 12px;
+  }
+
+  .glass-input {
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+
+  .urgency-btn {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}
