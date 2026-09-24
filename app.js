@@ -244,7 +244,11 @@ function handleAction() {
         // Switch to login mode
         setTimeout(function () { toggleMode(); }, 1200);
       } else {
-        showMessage(t(result.errorKey || 'errorUserExists'), 'error');
+        if (result.networkError) {
+          showMessage(t('errorServerConnection'), 'error');
+        } else {
+          showMessage(t(result.errorKey || 'errorUserExists'), 'error');
+        }
       }
     });
   } else {
@@ -333,7 +337,11 @@ function handleAction() {
         if (typeof sosShowButton === 'function') sosShowButton();
         switchScreen('screenLogin', 'screenDashboard');
       } else {
-        showMessage(t(result.errorKey || 'errorInvalidLogin'), 'error');
+        if (result.networkError) {
+          showMessage(t('errorServerConnection'), 'error');
+        } else {
+          showMessage(t(result.errorKey || 'errorInvalidLogin'), 'error');
+        }
         shakeEl(document.querySelector('.login-section'));
       }
     });

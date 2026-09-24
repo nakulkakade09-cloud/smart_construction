@@ -60,7 +60,7 @@ async function apiRequest(endpoint, method, body) {
       return {
         success: false,
         message: data.message || 'Request failed',
-        errorKey: data.errorKey || '',
+        errorKey: data.errorKey || undefined,
         status: response.status,
       };
     }
