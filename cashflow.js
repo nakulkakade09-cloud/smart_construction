@@ -1,7 +1,8 @@
 /**
  * cashflow.js - Cash Flow & Daily Payment Tracking Module
  * Part of Smart Construction OS
- * Uses localStorage for persistence, integrates with existing i18n system
+ * Connected to backend API - uses MongoDB for persistence
+ * Integrates with existing i18n system
  */
 
 // ============ CASH FLOW STATE ============
@@ -9,6 +10,7 @@ var cfSelectedType = 'income';
 var cfSelectedCategory = '';
 var cfReportPeriod = 'weekly'; // 'weekly' or 'monthly'
 var cfChartInstance = null;
+var _cachedTransactions = []; // Local cache
 
 // Predefined categories
 var CF_CATEGORIES = [
@@ -23,17 +25,20 @@ var CF_CATEGORIES = [
   { key: 'catOther', icon: '📦' }
 ];
 
-// ============ DATA ACCESS ============
+// ============ DATA ACCESS (via API with local cache) ============
 function getCashFlowTransactions() {
-  try {
-    return JSON.parse(localStorage.getItem('smartConstructionCashFlow')) || [];
-  } catch (e) {
-    return [];
-  }
+  return _cachedTransactions;
 }
 
-function saveCashFlowTransactions(txns) {
-  localStorage.setItem('smartConstructionCashFlow', JSON.stringify(txns));
+function loadTransactionsFromBackend() {
+  return apiGetTransactions().then(function(result) {
+    if (result.success && result.transactions) {
+      _cachedTransactions = result.transactions;
+    }
+    return _cachedTransactions;
+  }).catch(function() {
+    return _cachedTransactions;
+  });
 }
 
 function getCustomCategories() {
@@ -75,11 +80,9 @@ function cfGetStartOfMonth() {
 }
 
 function cfGetCategoryLabel(catKey) {
-  // Check if it's a predefined category
   if (typeof t === 'function' && t(catKey) !== catKey) {
     return t(catKey);
   }
-  // It's a custom category — the key is the label itself
   return catKey;
 }
 
@@ -180,7 +183,6 @@ function cfRenderCategories() {
   container.innerHTML = '';
   var allCats = CF_CATEGORIES.slice();
 
-  // Add custom categories
   var customCats = getCustomCategories();
   for (var c = 0; c < customCats.length; c++) {
     allCats.push({ key: customCats[c], icon: '🏷️' });
@@ -201,7 +203,6 @@ function cfRenderCategories() {
     container.appendChild(chip);
   }
 
-  // + Custom button
   var customBtn = document.createElement('button');
   customBtn.type = 'button';
   customBtn.className = 'cf-cat-chip cf-cat-custom';
@@ -227,7 +228,6 @@ function cfPopulateFilterCategories() {
   var sel = document.getElementById('cfFilterCategory');
   if (!sel) return;
 
-  // Keep only the "all" option
   sel.innerHTML = '';
   var allOpt = document.createElement('option');
   allOpt.value = 'all';
@@ -282,10 +282,9 @@ function cfRenderTransactions() {
     return;
   }
 
-  // Show newest first
-  var reversed = filtered.slice().reverse();
-  for (var i = 0; i < reversed.length; i++) {
-    var txn = reversed[i];
+  // Show newest first (already sorted from backend)
+  for (var i = 0; i < filtered.length; i++) {
+    var txn = filtered[i];
     var isIncome = txn.type === 'income';
     var icon = cfGetCategoryIcon(txn.category);
     var catLabel = cfGetCategoryLabel(txn.category);
@@ -343,13 +342,11 @@ function cfUpdateReports() {
 
   var net = income - expense;
 
-  // Calculate days in period
   var startD = new Date(startDate + 'T00:00:00');
   var todayD = new Date(today + 'T00:00:00');
   var days = Math.max(1, Math.ceil((todayD - startD) / (1000 * 60 * 60 * 24)) + 1);
   var dailyAvg = (income + expense) / days;
 
-  // Update report UI
   var rIncome = document.getElementById('cfReportIncome');
   var rExpense = document.getElementById('cfReportExpense');
   var rNet = document.getElementById('cfReportNet');
@@ -365,7 +362,6 @@ function cfUpdateReports() {
   if (rCount) rCount.textContent = periodTxns.length;
   if (rDailyAvg) rDailyAvg.textContent = cfFormatCurrency(Math.round(dailyAvg));
 
-  // Top categories
   cfRenderTopCategories(catTotals);
 }
 
@@ -373,7 +369,6 @@ function cfRenderTopCategories(catTotals) {
   var container = document.getElementById('cfTopCategories');
   if (!container) return;
 
-  // Sort categories by amount
   var sorted = Object.keys(catTotals).sort(function(a, b) {
     return catTotals[b] - catTotals[a];
   });
@@ -423,7 +418,6 @@ function cfRenderChart() {
   var w = rect.width;
   var h = rect.height;
 
-  // Get last 7 days data
   var txns = getCashFlowTransactions();
   var days = [];
   var dayLabels = [];
@@ -462,10 +456,8 @@ function cfRenderChart() {
   var barWidth = barGroupWidth * 0.3;
   var barGap = 3;
 
-  // Clear
   ctx.clearRect(0, 0, w, h);
 
-  // Grid lines
   ctx.strokeStyle = 'rgba(255,255,255,0.05)';
   ctx.lineWidth = 1;
   for (var g = 0; g <= 4; g++) {
@@ -476,11 +468,9 @@ function cfRenderChart() {
     ctx.stroke();
   }
 
-  // Bars
   for (var i = 0; i < 7; i++) {
     var x = padding.left + i * barGroupWidth + barGroupWidth / 2;
 
-    // Income bar
     var incH = (incomeData[i] / maxVal) * chartH;
     var incX = x - barWidth - barGap / 2;
     var incY = padding.top + chartH - incH;
@@ -491,7 +481,6 @@ function cfRenderChart() {
     ctx.fillStyle = incGrad;
     cfRoundRect(ctx, incX, incY, barWidth, incH, 4);
 
-    // Expense bar
     var expH = (expenseData[i] / maxVal) * chartH;
     var expX = x + barGap / 2;
     var expY = padding.top + chartH - expH;
@@ -502,14 +491,12 @@ function cfRenderChart() {
     ctx.fillStyle = expGrad;
     cfRoundRect(ctx, expX, expY, barWidth, expH, 4);
 
-    // Day label
     ctx.fillStyle = '#64748b';
     ctx.font = '500 10px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(dayLabels[i], x, h - 8);
   }
 
-  // Legend
   ctx.fillStyle = '#22c55e';
   cfRoundRect(ctx, w - 120, 6, 8, 8, 2);
   ctx.fillStyle = '#94a3b8';
@@ -572,15 +559,17 @@ function cfExportCSV() {
 
 // ============ REFRESH ALL ============
 function cfRefreshAll() {
-  cfUpdateOverview();
-  cfRenderTransactions();
-  cfUpdateReports();
-  setTimeout(cfRenderChart, 100);
+  // Load from backend, then update UI
+  loadTransactionsFromBackend().then(function() {
+    cfUpdateOverview();
+    cfRenderTransactions();
+    cfUpdateReports();
+    setTimeout(cfRenderChart, 100);
+  });
 }
 
 // ============ INITIALIZATION ============
 document.addEventListener('DOMContentLoaded', function() {
-  // --- Type toggle ---
   var typeIncome = document.getElementById('cfTypeIncome');
   var typeExpense = document.getElementById('cfTypeExpense');
 
@@ -595,7 +584,6 @@ document.addEventListener('DOMContentLoaded', function() {
     typeIncome.classList.remove('active');
   });
 
-  // --- Show/Hide transaction form ---
   var addBtn = document.getElementById('cfAddTxnBtn');
   var txnForm = document.getElementById('cfTxnForm');
   var cancelBtn = document.getElementById('cfCancelTxnBtn');
@@ -619,7 +607,7 @@ document.addEventListener('DOMContentLoaded', function() {
     addBtn.style.display = 'flex';
   });
 
-  // --- Save transaction ---
+  // --- Save transaction (via API) ---
   var saveBtn = document.getElementById('cfSaveTxnBtn');
   if (saveBtn) saveBtn.addEventListener('click', function() {
     var amount = Number(document.getElementById('cfTxnAmount').value);
@@ -636,37 +624,42 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
 
-    var cat = cfSelectedCategory || CF_CATEGORIES[CF_CATEGORIES.length - 1].key; // default to 'catOther'
+    var cat = cfSelectedCategory || CF_CATEGORIES[CF_CATEGORIES.length - 1].key;
 
-    var txn = {
-      id: 'TXN' + Date.now(),
+    var txnData = {
       type: cfSelectedType,
       amount: amount,
       category: cat,
       date: date,
       notes: notes,
-      createdAt: new Date().toISOString()
     };
 
-    var txns = getCashFlowTransactions();
-    txns.push(txn);
-    saveCashFlowTransactions(txns);
+    // Save to backend
+    apiCreateTransaction(txnData).then(function(result) {
+      if (result.success) {
+        // Success feedback
+        if (msg) {
+          msg.textContent = t('txnSaved');
+          msg.className = 'form-message success';
+          msg.style.display = 'block';
+        }
 
-    // Success feedback
-    if (msg) {
-      msg.textContent = t('txnSaved');
-      msg.className = 'form-message success';
-      msg.style.display = 'block';
-    }
+        // Close form after delay
+        setTimeout(function() {
+          txnForm.style.display = 'none';
+          addBtn.style.display = 'flex';
+          if (msg) msg.style.display = 'none';
+        }, 800);
 
-    // Close form after delay
-    setTimeout(function() {
-      txnForm.style.display = 'none';
-      addBtn.style.display = 'flex';
-      if (msg) msg.style.display = 'none';
-    }, 800);
-
-    cfRefreshAll();
+        cfRefreshAll();
+      } else {
+        if (msg) {
+          msg.textContent = result.message || 'Error saving transaction';
+          msg.className = 'form-message error';
+          msg.style.display = 'block';
+        }
+      }
+    });
   });
 
   // --- Search ---
@@ -711,23 +704,22 @@ document.addEventListener('DOMContentLoaded', function() {
     var hiringSection = document.getElementById('hiringSection');
     var dashContent = document.querySelector('.dashboard-content');
 
-    // Hide all
     if (workerSection) workerSection.style.display = 'none';
     if (contractorSection) contractorSection.style.display = 'none';
     if (cashFlowSection) cashFlowSection.style.display = 'none';
     if (hiringSection) hiringSection.style.display = 'none';
 
     var navHireLocal = document.getElementById('navHire');
+    var navPricingLocal = document.getElementById('navPricing');
 
-    // Remove active from nav
     if (navDashboard) navDashboard.classList.remove('active');
     if (navCashFlow) navCashFlow.classList.remove('active');
     if (navInvoices) navInvoices.classList.remove('active');
     if (navHireLocal) navHireLocal.classList.remove('active');
+    if (navPricingLocal) navPricingLocal.classList.remove('active');
 
     if (tab === 'dashboard') {
       if (navDashboard) navDashboard.classList.add('active');
-      // Show the correct dashboard based on role
       if (typeof selectedRole !== 'undefined') {
         if (selectedRole === 'worker') {
           if (workerSection) workerSection.style.display = 'block';
@@ -751,6 +743,17 @@ document.addEventListener('DOMContentLoaded', function() {
       if (hiringSection) {
         hiringSection.style.display = 'block';
       }
+    } else if (tab === 'pricing') {
+      if (navPricingLocal) navPricingLocal.classList.add('active');
+      if (workerSection) {
+        workerSection.style.display = 'block';
+        var pricingSec = document.getElementById('workerPricingSection');
+        if (pricingSec) {
+          setTimeout(function() {
+            pricingSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
+        }
+      }
     }
   }
 
@@ -758,10 +761,8 @@ document.addEventListener('DOMContentLoaded', function() {
   if (navCashFlow) navCashFlow.addEventListener('click', function() { switchDashboardTab('cashflow'); });
   if (navInvoices) navInvoices.addEventListener('click', function() { switchDashboardTab('invoices'); });
 
-  // Make switchDashboardTab available globally
   window.switchDashboardTab = switchDashboardTab;
 
-  // Redraw chart on resize
   window.addEventListener('resize', function() {
     var cashFlowSection = document.getElementById('cashFlowSection');
     if (cashFlowSection && cashFlowSection.style.display !== 'none') {

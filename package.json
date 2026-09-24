@@ -1,0 +1,23 @@
+{
+  "name": "smart-construction-os",
+  "version": "1.0.0",
+  "description": "Smart Construction OS - Construction Management Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "backend": "cd backend && npm run dev",
+    "test:backend": "cd backend && node test-flow.js"
+  },
+  "keywords": [
+    "construction",
+    "management",
+    "contractor",
+    "worker",
+    "hiring",
+    "invoices",
+    "cashflow"
+  ],
+  "author": "",
+  "license": "ISC"
+}

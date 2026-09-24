@@ -1,6 +1,7 @@
 /**
  * sos.js - SOS Emergency System Module
  * Part of Smart Construction OS
+ * Connected to backend API - stores alerts in MongoDB
  * Handles: SOS button, confirmation modal, geolocation,
  *          alert simulation, sound alerts, visual alerts, alert history
  */
@@ -11,17 +12,17 @@ var sosAudioCtx = null;        // Web Audio API context for alarm sound
 var sosAlarmInterval = null;   // Interval ID for repeating alarm beeps
 var sosFlashInterval = null;   // Interval ID for button flashing
 
-// ============ ALERT HISTORY (localStorage) ============
+// ============ ALERT HISTORY (from backend) ============
 function sosGetHistory() {
-  try {
-    return JSON.parse(localStorage.getItem('smartConstructionSOSHistory')) || [];
-  } catch (e) {
+  // Fetch from backend
+  return apiGetSOSAlerts().then(function(result) {
+    if (result.success && result.alerts) {
+      return result.alerts;
+    }
     return [];
-  }
-}
-
-function sosSaveHistory(history) {
-  localStorage.setItem('smartConstructionSOSHistory', JSON.stringify(history));
+  }).catch(function() {
+    return [];
+  });
 }
 
 // ============ SOUND ALERT (Web Audio API) ============
@@ -37,7 +38,6 @@ function sosPlayAlarmBeep() {
     osc.connect(gain);
     gain.connect(sosAudioCtx.destination);
 
-    // Alarm-like tone: high frequency square wave
     osc.type = 'square';
     osc.frequency.setValueAtTime(880, sosAudioCtx.currentTime);
     osc.frequency.setValueAtTime(660, sosAudioCtx.currentTime + 0.15);
@@ -150,7 +150,6 @@ function sosSimulateAlerts(locationData) {
 
   for (var i = 0; i < targets.length; i++) {
     (function(target, idx) {
-      // Create pending item
       var item = document.createElement('div');
       item.className = 'sos-log-item sos-log-pending';
       item.id = 'sosLog-' + idx;
@@ -163,7 +162,6 @@ function sosSimulateAlerts(locationData) {
         '<div class="sos-log-spinner"></div>';
       logContainer.appendChild(item);
 
-      // After delay, mark as notified
       setTimeout(function() {
         var el = document.getElementById('sosLog-' + idx);
         if (!el) return;
@@ -185,96 +183,86 @@ function sosRenderHistory() {
   var container = document.getElementById('sosHistoryList');
   if (!container) return;
 
-  var history = sosGetHistory();
-  container.innerHTML = '';
+  sosGetHistory().then(function(history) {
+    container.innerHTML = '';
 
-  if (history.length === 0) {
-    container.innerHTML = '<div class="sos-no-history" data-i18n="sosNoHistory">' + t('sosNoHistory') + '</div>';
-    return;
-  }
-
-  // Show latest 5, newest first
-  var recent = history.slice(-5).reverse();
-  for (var i = 0; i < recent.length; i++) {
-    var rec = recent[i];
-    var item = document.createElement('div');
-    item.className = 'sos-history-item';
-
-    var dateStr = '';
-    try {
-      var d = new Date(rec.timestamp);
-      dateStr = d.toLocaleDateString(currentLang === 'en' ? 'en-IN' : 'hi-IN', {
-        day: 'numeric', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      });
-    } catch(e) {
-      dateStr = rec.timestamp;
+    if (history.length === 0) {
+      container.innerHTML = '<div class="sos-no-history" data-i18n="sosNoHistory">' + t('sosNoHistory') + '</div>';
+      return;
     }
 
-    var locStr = '';
-    if (rec.latitude && rec.longitude) {
-      locStr = '📍 ' + rec.latitude + ', ' + rec.longitude;
-    } else {
-      locStr = '📍 ' + t('sosLocationUnavailable');
+    // Show latest 5, newest first (already sorted from backend)
+    var recent = history.slice(0, 5);
+    for (var i = 0; i < recent.length; i++) {
+      var rec = recent[i];
+      var item = document.createElement('div');
+      item.className = 'sos-history-item';
+
+      var dateStr = '';
+      try {
+        var d = new Date(rec.createdAt || rec.timestamp);
+        dateStr = d.toLocaleDateString(currentLang === 'en' ? 'en-IN' : 'hi-IN', {
+          day: 'numeric', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch(e) {
+        dateStr = rec.createdAt || rec.timestamp;
+      }
+
+      var locStr = '';
+      if (rec.latitude && rec.longitude) {
+        locStr = '📍 ' + rec.latitude + ', ' + rec.longitude;
+      } else {
+        locStr = '📍 ' + t('sosLocationUnavailable');
+      }
+
+      item.innerHTML =
+        '<div class="sos-history-left">' +
+          '<span class="sos-history-dot"></span>' +
+          '<div>' +
+            '<div class="sos-history-date">' + dateStr + '</div>' +
+            '<div class="sos-history-loc">' + locStr + '</div>' +
+          '</div>' +
+        '</div>';
+
+      container.appendChild(item);
     }
-
-    item.innerHTML =
-      '<div class="sos-history-left">' +
-        '<span class="sos-history-dot"></span>' +
-        '<div>' +
-          '<div class="sos-history-date">' + dateStr + '</div>' +
-          '<div class="sos-history-loc">' + locStr + '</div>' +
-        '</div>' +
-      '</div>';
-
-    container.appendChild(item);
-  }
+  });
 }
 
 // ============ TRIGGER SOS ============
 function sosTrigger() {
   sosIsActive = true;
 
-  // Hide confirmation modal
   var modal = document.getElementById('sosModalOverlay');
   if (modal) modal.style.display = 'none';
 
-  // Show status panel
   var statusPanel = document.getElementById('sosStatusOverlay');
   if (statusPanel) statusPanel.style.display = 'flex';
 
-  // Start alarm sound
   sosStartAlarm();
-
-  // Start button flashing
   sosStartFlash();
 
-  // Vibrate if available
   if (navigator.vibrate) {
     navigator.vibrate([300, 200, 300, 200, 300]);
   }
 
-  // Get location and render
+  // Get location and save to backend
   sosGetLocation(function(locData) {
     sosRenderLocation(locData);
 
-    // Save to history
-    var history = sosGetHistory();
-    history.push({
-      timestamp: new Date().toISOString(),
+    // Save to backend
+    apiCreateSOS({
       latitude: locData.latitude || null,
-      longitude: locData.longitude || null
+      longitude: locData.longitude || null,
+      message: 'Emergency SOS Alert',
+    }).then(function() {
+      sosRenderHistory();
     });
-    sosSaveHistory(history);
-
-    // Update history display
-    sosRenderHistory();
   });
 
-  // Simulate alert notifications
   sosSimulateAlerts();
 
-  // Update translations for the panel
   if (typeof updateAllTranslations === 'function') {
     updateAllTranslations();
   }
@@ -283,14 +271,9 @@ function sosTrigger() {
 // ============ DISMISS SOS ============
 function sosDismiss() {
   sosIsActive = false;
-
-  // Stop alarm
   sosStopAlarm();
-
-  // Stop flashing
   sosStopFlash();
 
-  // Hide status panel
   var statusPanel = document.getElementById('sosStatusOverlay');
   if (statusPanel) statusPanel.style.display = 'none';
 }
@@ -304,7 +287,7 @@ function sosShowButton() {
 function sosHideButton() {
   var btn = document.getElementById('sosFloatBtn');
   if (btn) btn.style.display = 'none';
-  sosDismiss(); // Also dismiss any active alert
+  sosDismiss();
 }
 
 // ============ INITIALIZATION ============
@@ -316,11 +299,9 @@ document.addEventListener('DOMContentLoaded', function() {
   var statusClose = document.getElementById('sosStatusClose');
   var closePanel = document.getElementById('sosClosePanel');
 
-  // SOS Button click → show confirmation modal
   if (sosBtn) {
     sosBtn.addEventListener('click', function() {
       if (sosIsActive) {
-        // If already active, show the status panel again
         var statusPanel = document.getElementById('sosStatusOverlay');
         if (statusPanel) statusPanel.style.display = 'flex';
         return;
@@ -329,21 +310,18 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Confirm → trigger SOS
   if (confirmBtn) {
     confirmBtn.addEventListener('click', function() {
       sosTrigger();
     });
   }
 
-  // Cancel → hide modal
   if (cancelBtn) {
     cancelBtn.addEventListener('click', function() {
       if (modalOverlay) modalOverlay.style.display = 'none';
     });
   }
 
-  // Close status panel
   if (statusClose) {
     statusClose.addEventListener('click', sosDismiss);
   }
@@ -351,7 +329,6 @@ document.addEventListener('DOMContentLoaded', function() {
     closePanel.addEventListener('click', sosDismiss);
   }
 
-  // Close modal on overlay click
   if (modalOverlay) {
     modalOverlay.addEventListener('click', function(e) {
       if (e.target === modalOverlay) {
@@ -360,7 +337,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Make functions available globally for app.js integration
   window.sosShowButton = sosShowButton;
   window.sosHideButton = sosHideButton;
 });

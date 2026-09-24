@@ -1,36 +1,13 @@
 /**
  * hiring.js - Instant Worker Hiring Module
  * Part of Smart Construction OS
- * Handles: Worker matching, rendering dummy data lists, hiring action, urgency highlights, and history
- * Enhanced: Loading spinners, validation, animated toggling, smooth card transitions
+ * Connected to backend API - real workers from MongoDB
+ * Handles: Worker matching, rendering, hiring action, urgency, booking modal, history
  */
 
-// ============ DUMMY WORKER DATA ============
-var DUMMY_WORKERS = [
-  { id: 'w1', name: 'Ramesh Kumar', skillKey: 'skillMason', rating: 4.8, experience: 8, available: true, pic: '👷🏾‍♂️' },
-  { id: 'w2', name: 'Santosh Y.', skillKey: 'skillElectrician', rating: 4.5, experience: 5, available: false, pic: '⚡' },
-  { id: 'w3', name: 'Vikram Singh', skillKey: 'skillLabor', rating: 4.2, experience: 2, available: true, pic: '👷🏽' },
-  { id: 'w4', name: 'Rahul Patil', skillKey: 'skillPlumber', rating: 4.9, experience: 10, available: true, pic: '🔧' },
-  { id: 'w5', name: 'Deepak M.', skillKey: 'skillCarpenter', rating: 4.0, experience: 3, available: true, pic: '🔨' },
-  { id: 'w6', name: 'Anil Jadhav', skillKey: 'skillMason', rating: 4.6, experience: 6, available: true, pic: '🧱' },
-  { id: 'w7', name: 'Sanjay D.', skillKey: 'skillLabor', rating: 3.8, experience: 1, available: true, pic: '👷🏾‍♂️' },
-  { id: 'w8', name: 'Prakash R.', skillKey: 'skillElectrician', rating: 4.7, experience: 7, available: true, pic: '👨🏽‍🔧' }
-];
-
+// ============ WORKER DATA (from backend) ============
+var LOADED_WORKERS = []; // Workers loaded from backend
 var isUrgentHiring = false;
-
-// ============ RECENTLY HIRED (LOCALSTORAGE) ============
-function getRecentlyHired() {
-  try {
-    return JSON.parse(localStorage.getItem('smartConstructionHired')) || [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function saveRecentlyHired(workers) {
-  localStorage.setItem('smartConstructionHired', JSON.stringify(workers));
-}
 
 // ============ VALIDATION HELPERS ============
 
@@ -102,9 +79,8 @@ document.addEventListener('DOMContentLoaded', function() {
   
   if (urgNormal && urgUrgent) {
     urgNormal.addEventListener('click', function() {
-      if (!isUrgentHiring) return; // Already active
+      if (!isUrgentHiring) return;
       isUrgentHiring = false;
-      // Animate toggle transition
       urgNormal.style.transform = 'scale(0.92)';
       urgUrgent.style.transform = 'scale(0.92)';
       setTimeout(function() {
@@ -116,9 +92,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     urgUrgent.addEventListener('click', function() {
-      if (isUrgentHiring) return; // Already active
+      if (isUrgentHiring) return;
       isUrgentHiring = true;
-      // Animate toggle transition
       urgNormal.style.transform = 'scale(0.92)';
       urgUrgent.style.transform = 'scale(0.92)';
       setTimeout(function() {
@@ -127,7 +102,6 @@ document.addEventListener('DOMContentLoaded', function() {
         urgNormal.style.transform = '';
         urgUrgent.style.transform = '';
       }, 100);
-      // Haptic feedback
       if (navigator.vibrate) navigator.vibrate(30);
     });
   }
@@ -182,8 +156,10 @@ function handleFindWorkers() {
       }, 50);
   }
 
-  // Simulate network request loading time
-  setTimeout(function() {
+  // Fetch real workers from backend
+  var selectedSkill = document.getElementById('hireWorkerType').value;
+  
+  apiGetWorkers({ skill: selectedSkill }).then(function(result) {
     // Remove button loading state
     if (findBtn) {
       findBtn.classList.remove('btn-loading');
@@ -193,6 +169,25 @@ function handleFindWorkers() {
     if (loader) loader.style.display = 'none';
     if (results) results.style.display = 'block';
     
+    if (result.success && result.workers) {
+      LOADED_WORKERS = result.workers.map(function(w) {
+        return {
+          id: w.userId ? w.userId._id : w._id,
+          odataId: w._id,
+          name: w.name || (w.userId ? w.userId.name : 'Worker'),
+          skillKey: (w.skills && w.skills.length > 0) ? w.skills[0] : selectedSkill,
+          rating: w.rating || 4.0,
+          experience: w.experience || 0,
+          available: w.availability !== false,
+          pic: w.profilePic || '👷',
+          prices: w.prices || [],
+          location: w.location || '',
+        };
+      });
+    } else {
+      LOADED_WORKERS = [];
+    }
+
     renderWorkerList();
 
     // Scroll to results
@@ -202,8 +197,93 @@ function handleFindWorkers() {
             behavior: 'smooth'
         });
     }
+  }).catch(function() {
+    if (findBtn) {
+      findBtn.classList.remove('btn-loading');
+      findBtn.disabled = false;
+    }
+    if (loader) loader.style.display = 'none';
+    LOADED_WORKERS = [];
+    renderWorkerList();
+  });
+}
 
-  }, 1500); 
+function getWorkerPriceInfo(worker) {
+  // Check if worker has prices from backend
+  if (worker.prices && worker.prices.length > 0) {
+    for (var i = 0; i < worker.prices.length; i++) {
+      if (worker.prices[i].serviceId === worker.skillKey) {
+        return worker.prices[i];
+      }
+    }
+    return worker.prices[0];
+  }
+
+  // Fallback pricing for display
+  var defaultPrices = {
+    skillMason: { price: 800, priceType: 'fixed', unit: 'per_day' },
+    skillElectrician: { price: 500, priceType: 'fixed', unit: 'per_visit' },
+    skillPlumber: { price: 500, priceType: 'fixed', unit: 'per_visit' },
+    skillCarpenter: { price: 750, priceType: 'negotiable', unit: 'per_day' },
+    skillLabor: { price: 450, priceType: 'fixed', unit: 'per_day' }
+  };
+  return defaultPrices[worker.skillKey] || null;
+}
+
+var pendingHireWorkerId = null;
+var pendingHireWorker = null;
+
+function showBookingModal(workerId) {
+  var worker = null;
+  for (var i = 0; i < LOADED_WORKERS.length; i++) {
+    if (LOADED_WORKERS[i].id === workerId) {
+      worker = LOADED_WORKERS[i];
+      break;
+    }
+  }
+  if (!worker) return;
+
+  pendingHireWorkerId = workerId;
+  pendingHireWorker = worker;
+  var priceInfo = getWorkerPriceInfo(worker);
+
+  var modal = document.getElementById('bookingModalOverlay');
+  var nameEl = document.getElementById('bookingWorkerName');
+  var serviceEl = document.getElementById('bookingServiceName');
+  var priceEl = document.getElementById('bookingPrice');
+  var priceTypeEl = document.getElementById('bookingPriceType');
+  var totalEl = document.getElementById('bookingTotalAmount');
+
+  if (nameEl) nameEl.textContent = worker.name;
+  if (serviceEl) serviceEl.textContent = t(worker.skillKey);
+
+  if (priceInfo) {
+    var unitStr = (typeof UNIT_KEYS !== 'undefined' && UNIT_KEYS[priceInfo.unit]) ? t(UNIT_KEYS[priceInfo.unit]) : (priceInfo.unit || '');
+    var formattedPrice = '₹' + Number(priceInfo.price).toLocaleString('en-IN') + ' (' + unitStr + ')';
+    if (priceEl) priceEl.textContent = formattedPrice;
+    if (priceTypeEl) priceTypeEl.textContent = priceInfo.priceType === 'fixed' ? t('priceTypeFixed') : t('priceTypeNegotiable');
+    if (totalEl) totalEl.textContent = '₹' + Number(priceInfo.price).toLocaleString('en-IN');
+  } else {
+    if (priceEl) priceEl.textContent = t('negotiableTag');
+    if (priceTypeEl) priceTypeEl.textContent = t('negotiableTag');
+    if (totalEl) totalEl.textContent = t('negotiableTag');
+  }
+
+  if (modal) modal.style.display = 'flex';
+}
+
+function hideBookingModal() {
+  var modal = document.getElementById('bookingModalOverlay');
+  if (modal) modal.style.display = 'none';
+  pendingHireWorkerId = null;
+  pendingHireWorker = null;
+}
+
+function confirmHiring() {
+  if (!pendingHireWorkerId || !pendingHireWorker) return;
+  var worker = pendingHireWorker;
+  hideBookingModal();
+  executeHire(worker);
 }
 
 function renderWorkerList() {
@@ -213,14 +293,14 @@ function renderWorkerList() {
   var selectedSkill = document.getElementById('hireWorkerType').value;
   var minRating = parseFloat(document.getElementById('hireFilterRating').value) || 0;
 
-  // Filter dummy data
-  var matches = DUMMY_WORKERS.filter(function(w) {
-    var skillMatch = (selectedSkill === w.skillKey);
+  // Filter loaded workers
+  var matches = LOADED_WORKERS.filter(function(w) {
+    var skillMatch = (selectedSkill === w.skillKey) || !w.skillKey;
     var ratingMatch = (w.rating >= minRating);
     return skillMatch && ratingMatch;
   });
 
-  // Sort: If urgent, sort by rating and fully available, else typical sort. Let's just push high rating up.
+  // Sort by rating
   matches.sort(function(a, b) {
     return b.rating - a.rating;
   });
@@ -237,13 +317,26 @@ function renderWorkerList() {
     var expText = t('experience').replace('{x}', w.experience);
 
     var btnHtml = w.available 
-        ? '<button class="worker-hire-btn" onclick="hireWorker(\'' + w.id + '\')">' + t('hireNow') + '</button>'
+        ? '<button class="worker-hire-btn" onclick="showBookingModal(\'' + w.id + '\')">' + t('hireNow') + '</button>'
         : '<button class="worker-hire-btn booked" disabled>' + t('booked') + '</button>';
 
     var cardCss = isUrgentHiring && w.available ? 'worker-card urgent-card' : 'worker-card';
     var badgeHtml = isUrgentHiring && w.available 
         ? '<div class="worker-badge">' + t('urgent') + '</div>' 
         : '';
+
+    var priceInfo = getWorkerPriceInfo(w);
+    var priceBadgeHtml = '';
+    if (priceInfo) {
+      var unitStr = (typeof UNIT_KEYS !== 'undefined' && UNIT_KEYS[priceInfo.unit]) ? t(UNIT_KEYS[priceInfo.unit]) : (priceInfo.unit || '');
+      if (priceInfo.priceType === 'fixed') {
+        priceBadgeHtml = '<div class="worker-price-badge price-fixed"><span class="price-tag-icon">🏷️</span> <span class="price-amount">₹' + Number(priceInfo.price).toLocaleString('en-IN') + '</span> <span class="price-unit">/ ' + unitStr + '</span></div>';
+      } else {
+        priceBadgeHtml = '<div class="worker-price-badge price-negotiable"><span class="price-tag-icon">🏷️</span> <span class="price-amount">' + t('startsFrom') + ' ₹' + Number(priceInfo.price).toLocaleString('en-IN') + '</span> <span class="price-unit">/ ' + unitStr + '</span></div>';
+      }
+    } else {
+      priceBadgeHtml = '<div class="worker-price-badge price-negotiable"><span class="price-tag-icon">💬</span> <span class="price-amount">' + t('negotiableTag') + '</span></div>';
+    }
 
     var html = 
       '<div class="' + cardCss + '">' +
@@ -260,6 +353,7 @@ function renderWorkerList() {
           '<span>🎓 ' + expText + '</span>' +
           '<span>' + (w.available ? '🟢 ' + t('navHire') : '🔴 ' + t('booked')) + '</span>' +
         '</div>' +
+        '<div style="margin-top:6px;">' + priceBadgeHtml + '</div>' +
         '<div class="worker-actions">' +
            btnHtml +
         '</div>' +
@@ -270,97 +364,189 @@ function renderWorkerList() {
 }
 
 function hireWorker(workerId) {
-  // Confirm
-  if (!confirm(t('confirmHire'))) return;
+  showBookingModal(workerId);
+}
 
-  // Find worker
-  var worker = null;
-  for (var i=0; i<DUMMY_WORKERS.length; i++) {
-    if (DUMMY_WORKERS[i].id === workerId) {
-      worker = DUMMY_WORKERS[i];
-      // Mark internally as busy
-      DUMMY_WORKERS[i].available = false;
-      break;
-    }
-  }
+function executeHire(worker) {
+  if (!worker) return;
 
-  if (worker) {
-    // Save to recently hired
-    var history = getRecentlyHired();
-    // Prepend
-    history.unshift({
-      id: worker.id,
-      name: worker.name,
-      skillKey: worker.skillKey,
-      pic: worker.pic,
-      date: new Date().toISOString()
-    });
-    // Keep max 5
-    if (history.length > 5) history = history.slice(0,5);
-    saveRecentlyHired(history);
+  // Get form data
+  var location = document.getElementById('hireLocation') ? document.getElementById('hireLocation').value.trim() : '';
+  var duration = document.getElementById('hireDuration') ? parseInt(document.getElementById('hireDuration').value) : 1;
+  var numWorkers = document.getElementById('hireNumWorkers') ? parseInt(document.getElementById('hireNumWorkers').value) : 1;
+  var workerType = document.getElementById('hireWorkerType') ? document.getElementById('hireWorkerType').value : '';
+  var startDate = document.getElementById('hireDate') ? document.getElementById('hireDate').value : '';
 
-    // Show toast
-    if (typeof showMessage === 'function') {
-      showMessage(t('hiringSuccess'), 'success');
+  var priceInfo = getWorkerPriceInfo(worker);
+
+  var hiringData = {
+    workerId: worker.id, // MongoDB User _id
+    jobTitle: t(workerType) || workerType,
+    workDescription: t(workerType) || workerType,
+    workerType: workerType,
+    location: location,
+    startDate: startDate || new Date().toISOString(),
+    duration: duration,
+    paymentType: priceInfo ? priceInfo.priceType : 'fixed',
+    fixedPrice: priceInfo ? priceInfo.price : 0,
+    dailyRate: priceInfo ? priceInfo.price : 0,
+    urgency: isUrgentHiring ? 'urgent' : 'normal',
+    numWorkers: numWorkers,
+  };
+
+  // Send to backend
+  apiCreateHiring(hiringData).then(function(result) {
+    if (result.success) {
+      // Show success toast
+      if (typeof showMessage === 'function') {
+        showMessage(t('hiringSuccess'), 'success');
+      } else {
+        alert(t('hiringSuccess'));
+      }
+
+      // Haptic feedback
+      if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+
+      // Refresh UI
+      renderWorkerList();
+      renderRecentlyHired();
+      loadContractorHiringHistory();
     } else {
-      alert(t('hiringSuccess'));
+      alert(result.message || 'Error sending hiring request');
     }
-
-    // Haptic feedback
-    if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
-
-    // Refresh UI
-    renderWorkerList();
-    renderRecentlyHired();
-  }
+  }).catch(function() {
+    alert('Error connecting to server');
+  });
 }
 
 function renderRecentlyHired() {
   var list = document.getElementById('recentlyHiredList');
   if (!list) return;
 
-  var history = getRecentlyHired();
-  list.innerHTML = '';
+  // Fetch from backend
+  apiGetContractorHiringRequests().then(function(result) {
+    list.innerHTML = '';
 
-  if (history.length === 0) {
-    list.innerHTML = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding: 20px 0;">' + t('sosNoHistory') + '</div>';
-    return;
-  }
-
-  for (var i = 0; i < history.length; i++) {
-    var h = history[i];
-    var dateStr = '';
-    try {
-      var d = new Date(h.date);
-      dateStr = d.toLocaleDateString();
-    } catch(e) {
-      dateStr = h.date;
+    if (!result.success || !result.requests || result.requests.length === 0) {
+      list.innerHTML = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding: 20px 0;">' + t('sosNoHistory') + '</div>';
+      return;
     }
 
-    var html = 
-      '<div class="recent-worker-item">' +
-        '<div class="recent-pic">' + h.pic + '</div>' +
-        '<div class="recent-info">' +
-          '<div class="recent-name">' + h.name + '</div>' +
-          '<div class="recent-skill">' + t(h.skillKey) + ' &bull; ' + dateStr + '</div>' +
-        '</div>' +
-        '<button class="rehire-btn" onclick="openHiringFor(\'' + h.skillKey + '\')">Rehire</button>' +
-      '</div>';
-      
-    list.innerHTML += html;
-  }
+    // Show last 5
+    var recent = result.requests.slice(0, 5);
+    for (var i = 0; i < recent.length; i++) {
+      var h = recent[i];
+      var workerName = h.workerId ? h.workerId.name : 'Worker';
+      var skillKey = h.workerType || 'skillLabor';
+      var pic = (h.workerProfile && h.workerProfile.profilePic) ? h.workerProfile.profilePic : '👷';
+      var dateStr = '';
+      try {
+        dateStr = new Date(h.createdAt).toLocaleDateString();
+      } catch(e) {
+        dateStr = '';
+      }
+
+      var statusBadge = '';
+      if (h.status === 'pending') statusBadge = '<span style="color:#f59e0b; font-size:11px;">⏳ Pending</span>';
+      else if (h.status === 'accepted') statusBadge = '<span style="color:#22c55e; font-size:11px;">✅ Accepted</span>';
+      else if (h.status === 'rejected') statusBadge = '<span style="color:#ef4444; font-size:11px;">❌ Rejected</span>';
+      else if (h.status === 'cancelled') statusBadge = '<span style="color:#94a3b8; font-size:11px;">🚫 Cancelled</span>';
+      else if (h.status === 'completed') statusBadge = '<span style="color:#22c55e; font-size:11px;">✓ Completed</span>';
+
+      var html = 
+        '<div class="recent-worker-item">' +
+          '<div class="recent-pic">' + pic + '</div>' +
+          '<div class="recent-info">' +
+            '<div class="recent-name">' + workerName + '</div>' +
+            '<div class="recent-skill">' + t(skillKey) + ' &bull; ' + dateStr + '</div>' +
+            '<div>' + statusBadge + '</div>' +
+          '</div>' +
+          '<button class="rehire-btn" onclick="openHiringFor(\'' + skillKey + '\')">Rehire</button>' +
+        '</div>';
+        
+      list.innerHTML += html;
+    }
+  }).catch(function() {
+    list.innerHTML = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding: 20px 0;">' + t('sosNoHistory') + '</div>';
+  });
+}
+
+// ============ CONTRACTOR HIRING HISTORY ============
+function loadContractorHiringHistory() {
+  var container = document.getElementById('contractorHiringHistory');
+  if (!container) return;
+
+  apiGetContractorHiringRequests().then(function(result) {
+    container.innerHTML = '';
+
+    if (!result.success || !result.requests || result.requests.length === 0) {
+      container.innerHTML = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding: 20px 0;">No hiring history</div>';
+      return;
+    }
+
+    for (var i = 0; i < result.requests.length; i++) {
+      var h = result.requests[i];
+      var workerName = h.workerId ? h.workerId.name : 'Worker';
+      var skillKey = h.workerType || 'skillLabor';
+      var pic = (h.workerProfile && h.workerProfile.profilePic) ? h.workerProfile.profilePic : '👷';
+      var dateStr = '';
+      try { dateStr = new Date(h.createdAt).toLocaleDateString(); } catch(e) {}
+
+      var statusBadge = '';
+      if (h.status === 'pending') statusBadge = '<span style="background:rgba(245,158,11,0.15); color:#f59e0b; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600;">⏳ Pending</span>';
+      else if (h.status === 'accepted') statusBadge = '<span style="background:rgba(34,197,94,0.15); color:#22c55e; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600;">✅ Accepted</span>';
+      else if (h.status === 'rejected') statusBadge = '<span style="background:rgba(239,68,68,0.15); color:#ef4444; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600;">❌ Rejected</span>';
+      else if (h.status === 'cancelled') statusBadge = '<span style="background:rgba(148,163,184,0.15); color:#94a3b8; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600;">🚫 Cancelled</span>';
+      else if (h.status === 'completed') statusBadge = '<span style="background:rgba(34,197,94,0.15); color:#22c55e; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600;">✓ Completed</span>';
+
+      var cancelBtn = '';
+      if (h.status === 'pending') {
+        cancelBtn = '<button class="rehire-btn hiring-cancel-btn" data-id="' + h._id + '" style="background:#ef4444; color:#fff; border:none;">Cancel</button>';
+      }
+
+      var html = 
+        '<div class="recent-worker-item">' +
+          '<div class="recent-pic">' + pic + '</div>' +
+          '<div class="recent-info">' +
+            '<div class="recent-name">' + workerName + '</div>' +
+            '<div class="recent-skill">' + t(skillKey) + ' &bull; ' + (h.location || '') + ' &bull; ' + dateStr + '</div>' +
+            '<div style="margin-top:4px;">' + statusBadge + '</div>' +
+          '</div>' +
+          cancelBtn +
+        '</div>';
+        
+      container.innerHTML += html;
+    }
+
+    // Attach cancel handlers
+    var cancelBtns = container.querySelectorAll('.hiring-cancel-btn');
+    for (var c = 0; c < cancelBtns.length; c++) {
+      cancelBtns[c].addEventListener('click', function() {
+        var id = this.getAttribute('data-id');
+        if (confirm('Cancel this hiring request?')) {
+          apiCancelHiring(id).then(function(result) {
+            if (result.success) {
+              loadContractorHiringHistory();
+              renderRecentlyHired();
+            }
+          });
+        }
+      });
+    }
+  }).catch(function() {
+    container.innerHTML = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding: 20px 0;">No hiring history</div>';
+  });
 }
 
 function openHiringFor(skillKey) {
   var select = document.getElementById('hireWorkerType');
   if (select) select.value = skillKey;
   
-  // Try to find if the section is scrolled down, scroll back up
   var section = document.getElementById('hiringSection');
   if (section) section.scrollTo({top: 0, behavior: 'smooth'});
 }
 
-// Integrate with existing switchDashboardTab
+// Integrate with existing switchDashboardTab and booking modal
 document.addEventListener('DOMContentLoaded', function() {
     var navHire = document.getElementById('navHire');
     if (navHire) {
@@ -368,6 +554,23 @@ document.addEventListener('DOMContentLoaded', function() {
             if (typeof window.switchDashboardTab === 'function') {
                 window.switchDashboardTab('hire');
             }
+            // Load contractor hiring history when tab opens
+            loadContractorHiringHistory();
+        });
+    }
+
+    var confirmBtn = document.getElementById('bookingConfirmBtn');
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', confirmHiring);
+    }
+    var cancelBtn = document.getElementById('bookingCancelBtn');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', hideBookingModal);
+    }
+    var overlay = document.getElementById('bookingModalOverlay');
+    if (overlay) {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) hideBookingModal();
         });
     }
 });

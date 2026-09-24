@@ -2099,3 +2099,663 @@ input {
   background: rgba(255, 255, 255, 0.1);
   color: var(--text-primary);
 }
+
+/* ==================================================
+   WORKER FIXED PRICE — Pricing Section Styles
+   ================================================== */
+
+/* ---------- Pricing Section Container ---------- */
+.worker-pricing-section {
+  margin-top: 16px;
+}
+
+.pricing-header-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+}
+
+.pricing-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pricing-header-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.pricing-header-text h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.pricing-header-text p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pricing-add-btn {
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent-amber);
+  border-radius: var(--radius-full);
+  transition: all 0.25s var(--ease-out);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+  white-space: nowrap;
+}
+
+.pricing-add-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.4);
+}
+
+.pricing-add-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---------- Price Cards List ---------- */
+.price-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.price-card-item {
+  padding: 16px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.25s var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+
+.price-card-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent-amber);
+  border-radius: 0 3px 3px 0;
+}
+
+.price-card-item:hover {
+  border-color: rgba(245, 158, 11, 0.3);
+  background: var(--bg-card-hover);
+}
+
+.price-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.price-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.price-card-service {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.price-card-amount {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent-amber);
+  margin-bottom: 4px;
+}
+
+.price-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.price-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.price-type-badge.badge-fixed {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.price-type-badge.badge-negotiable {
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.price-card-unit {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.price-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.price-action-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  border: 1px solid var(--border-color);
+  background: transparent;
+}
+
+.price-action-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.price-action-btn.edit-btn {
+  color: var(--accent-blue);
+}
+
+.price-action-btn.edit-btn:hover {
+  border-color: rgba(59, 130, 246, 0.4);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.price-action-btn.delete-btn {
+  color: var(--accent-red);
+}
+
+.price-action-btn.delete-btn:hover {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+/* ---------- No Prices Empty State ---------- */
+.no-prices-msg {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.no-prices-msg svg {
+  display: block;
+  margin: 0 auto 12px;
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+/* ---------- Price Form ---------- */
+.price-form-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--accent-amber);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  animation: priceFormSlideIn 0.35s var(--ease-out);
+}
+
+@keyframes priceFormSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.price-form-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.price-form-title svg {
+  color: var(--accent-amber);
+}
+
+.price-form-group {
+  margin-bottom: 16px;
+}
+
+.price-form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.price-form-select,
+.price-form-input {
+  width: 100%;
+  padding: 13px 16px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--bg-input);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: all 0.25s ease;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.price-form-select:focus,
+.price-form-input:focus {
+  border-color: var(--accent-amber);
+  background: var(--bg-input-focus);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+  outline: none;
+}
+
+.price-form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.price-input-wrapper {
+  position: relative;
+}
+
+.price-input-wrapper .currency-prefix {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent-amber);
+  pointer-events: none;
+}
+
+.price-input-wrapper .price-form-input {
+  padding-left: 40px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Price Type Toggle */
+.price-type-toggle {
+  display: flex;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1.5px solid var(--border-color);
+}
+
+.price-type-btn {
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  transition: all 0.25s ease;
+  color: var(--text-muted);
+  background: transparent;
+}
+
+.price-type-btn:first-child {
+  border-right: 1px solid var(--border-color);
+}
+
+.price-type-btn.active {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--accent-amber);
+}
+
+.price-type-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Form Actions */
+.price-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.price-save-btn {
+  flex: 1;
+  padding: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent-amber);
+  border-radius: var(--radius-md);
+  transition: all 0.25s var(--ease-out);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+}
+
+.price-save-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.4);
+}
+
+.price-save-btn:active {
+  transform: scale(0.97);
+}
+
+.price-cancel-btn {
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+}
+
+.price-cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+}
+
+/* Price form feedback message */
+.price-form-message {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 12px;
+  display: none;
+}
+
+.price-form-message.success {
+  display: block;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.price-form-message.error {
+  display: block;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* ---------- Price Badge on Hiring Worker Cards ---------- */
+.worker-price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.worker-price-badge.price-fixed {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--accent-amber);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.worker-price-badge.price-negotiable {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--accent-blue);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.worker-price-badge .price-amount {
+  font-weight: 800;
+}
+
+.worker-price-badge .price-unit {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.worker-price-badge .price-tag-icon {
+  font-size: 12px;
+}
+
+/* ---------- Booking Summary Modal ---------- */
+.booking-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: bookingOverlayIn 0.3s ease;
+}
+
+@keyframes bookingOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.booking-modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  animation: bookingModalIn 0.35s var(--ease-out);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes bookingModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.booking-modal-header {
+  padding: 24px 24px 20px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.booking-modal-header h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.booking-modal-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.booking-modal-body {
+  padding: 20px 24px;
+}
+
+.booking-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.booking-detail-row:last-child {
+  border-bottom: none;
+}
+
+.booking-detail-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.booking-detail-value {
+  font-size: 14px;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: right;
+}
+
+.booking-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: rgba(245, 158, 11, 0.08);
+  border-top: 1px solid var(--border-color);
+}
+
+.booking-total-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.booking-total-amount {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--accent-amber);
+}
+
+.booking-modal-actions {
+  padding: 16px 24px 24px;
+  display: flex;
+  gap: 10px;
+}
+
+.booking-confirm-btn {
+  flex: 1;
+  padding: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent-green);
+  border-radius: var(--radius-md);
+  transition: all 0.25s var(--ease-out);
+  box-shadow: 0 4px 16px rgba(34, 197, 94, 0.3);
+}
+
+.booking-confirm-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(34, 197, 94, 0.4);
+}
+
+.booking-cancel-btn {
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+}
+
+.booking-cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- Responsive Adjustments ---------- */
+@media (max-width: 480px) {
+  .pricing-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .pricing-add-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .price-card-item {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .price-card-amount {
+    font-size: 16px;
+  }
+
+  .price-card-actions {
+    flex-direction: row;
+  }
+
+  .price-form-actions {
+    flex-direction: column;
+  }
+
+  .price-cancel-btn {
+    text-align: center;
+  }
+
+  .booking-modal {
+    max-width: 100%;
+  }
+}

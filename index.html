@@ -370,6 +370,108 @@
                             <canvas id="performanceChart"></canvas>
                         </div>
                     </div>
+
+                    <!-- ========== Worker Fixed Price Section ========== -->
+                    <div class="worker-pricing-section" id="workerPricingSection">
+                        <!-- Pricing Header -->
+                        <div class="pricing-header-card">
+                            <div class="pricing-header-left">
+                                <div class="pricing-header-icon">💰</div>
+                                <div class="pricing-header-text">
+                                    <h3 data-i18n="myPricing">मेरी प्राइसिंग</h3>
+                                    <p data-i18n="setFixedPrice">फिक्स्ड प्राइस सेट करें</p>
+                                </div>
+                            </div>
+                            <button class="pricing-add-btn" id="addPriceBtn" type="button" data-i18n="addNewPrice">+ नई कीमत जोड़ें</button>
+                        </div>
+
+                        <!-- Price Form (Hidden by default) -->
+                        <div class="price-form-panel" id="priceFormPanel" style="display:none;">
+                            <div class="price-form-title">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                                <span id="priceFormTitle" data-i18n="setFixedPrice">फिक्स्ड प्राइस सेट करें</span>
+                            </div>
+
+                            <!-- Service Selector -->
+                            <div class="price-form-group">
+                                <label class="price-form-label" data-i18n="selectService">सेवा चुनें</label>
+                                <select id="priceServiceSelect" class="price-form-select">
+                                    <option value="skillLabor" data-i18n="skillLabor">मजदूर</option>
+                                    <option value="skillMason" data-i18n="skillMason">राजमिस्त्री</option>
+                                    <option value="skillElectrician" data-i18n="skillElectrician">इलेक्ट्रीशियन</option>
+                                    <option value="skillPlumber" data-i18n="skillPlumber">प्लंबर</option>
+                                    <option value="skillCarpenter" data-i18n="skillCarpenter">कारपेंटर</option>
+                                </select>
+                            </div>
+
+                            <!-- Price Input -->
+                            <div class="price-form-group">
+                                <label class="price-form-label" data-i18n="enterPrice">कीमत डालें (₹)</label>
+                                <div class="price-input-wrapper">
+                                    <span class="currency-prefix">₹</span>
+                                    <input type="number" id="priceAmountInput" class="price-form-input" placeholder="0" min="0" step="1">
+                                </div>
+                            </div>
+
+                            <!-- Price Type Toggle -->
+                            <div class="price-form-group">
+                                <label class="price-form-label" data-i18n="priceType">प्राइस प्रकार</label>
+                                <div class="price-type-toggle">
+                                    <button type="button" class="price-type-btn active" id="priceTypeFixed" data-i18n="priceTypeFixed">फिक्स्ड प्राइस</button>
+                                    <button type="button" class="price-type-btn" id="priceTypeNegotiable" data-i18n="priceTypeNegotiable">शुरुआती कीमत / बातचीत</button>
+                                </div>
+                            </div>
+
+                            <!-- Unit Selector -->
+                            <div class="price-form-group">
+                                <label class="price-form-label" data-i18n="priceUnit">प्रति यूनिट</label>
+                                <select id="priceUnitSelect" class="price-form-select">
+                                    <option value="per_visit" data-i18n="perVisit">प्रति विजिट</option>
+                                    <option value="per_day" data-i18n="perDay">प्रति दिन</option>
+                                    <option value="per_hour" data-i18n="perHour">प्रति घंटा</option>
+                                    <option value="per_project" data-i18n="perProject">प्रति प्रोजेक्ट</option>
+                                </select>
+                            </div>
+
+                            <!-- Form Message -->
+                            <div class="price-form-message" id="priceFormMessage"></div>
+
+                            <!-- Form Actions -->
+                            <div class="price-form-actions">
+                                <button class="price-save-btn" id="savePriceBtn" type="button" data-i18n="savePrice">प्राइस सेव करें</button>
+                                <button class="price-cancel-btn" id="cancelPriceBtn" type="button" data-i18n="cancelPrice">रद्द करें</button>
+                            </div>
+
+                            <!-- Hidden field for edit index -->
+                            <input type="hidden" id="priceEditIndex" value="-1">
+                        </div>
+
+                        <!-- Price Cards List -->
+                        <div class="price-cards-list" id="priceCardsList">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- ========== Worker Hiring Requests Section ========== -->
+                    <div class="worker-hiring-section" id="workerHiringSection" style="margin-top:20px;">
+                        <div class="pricing-header-card">
+                            <div class="pricing-header-left">
+                                <div class="pricing-header-icon">📋</div>
+                                <div class="pricing-header-text">
+                                    <h3 data-i18n="myHiringRequests">मेरी हायरिंग रिक्वेस्ट</h3>
+                                    <p data-i18n="hiringRequestsDesc">ठेकेदारों से आई रिक्वेस्ट</p>
+                                </div>
+                            </div>
+                            <button class="pricing-add-btn" id="refreshHiringBtn" type="button" data-i18n="refresh">🔄 रिफ्रेश</button>
+                        </div>
+
+                        <div id="workerHiringRequestsList" class="price-cards-list" style="margin-top:12px;">
+                            <div style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;" data-i18n="noHiringRequests">कोई हायरिंग रिक्वेस्ट नहीं</div>
+                        </div>
+                    </div>
+
                 </div> <!-- End Worker Dashboard Section -->
 
                 <!-- ================= CONTRACTOR / BUILDER SECTION (INVOICES) ================= -->
@@ -784,6 +886,14 @@
                         <!-- Populated by JS -->
                     </div>
                 </div>
+
+                <!-- Contractor Hiring History -->
+                <div class="recently-hired-section" style="margin-top:20px;">
+                    <h3 data-i18n="hiringHistory">Hiring History</h3>
+                    <div id="contractorHiringHistory" class="recently-hired-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
             </section>
 
             <!-- Bottom Navigation Bar -->
@@ -799,6 +909,10 @@
                 <button class="bottom-nav-item" id="navHire" type="button" style="display:none;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     <span data-i18n="navHire">Hire</span>
+                </button>
+                <button class="bottom-nav-item" id="navPricing" type="button" style="display:none;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span data-i18n="navPricing">प्राइसिंग</span>
                 </button>
                 <button class="bottom-nav-item" id="navInvoices" type="button" style="display:none;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -917,7 +1031,44 @@
 
     </div>
 
-    <!-- Scripts: i18n first, then app logic, then cashflow -->
+    <!-- ========== BOOKING SUMMARY MODAL ========== -->
+    <div class="booking-modal-overlay" id="bookingModalOverlay" style="display:none;">
+        <div class="booking-modal">
+            <div class="booking-modal-header">
+                <h3 data-i18n="bookingSummary">बुकिंग सारांश</h3>
+                <p data-i18n="confirmBooking">बुकिंग कन्फर्म करें</p>
+            </div>
+            <div class="booking-modal-body">
+                <div class="booking-detail-row">
+                    <span class="booking-detail-label" data-i18n="workerLabel">मजदूर</span>
+                    <span class="booking-detail-value" id="bookingWorkerName">—</span>
+                </div>
+                <div class="booking-detail-row">
+                    <span class="booking-detail-label" data-i18n="serviceLabel">सेवा</span>
+                    <span class="booking-detail-value" id="bookingServiceName">—</span>
+                </div>
+                <div class="booking-detail-row">
+                    <span class="booking-detail-label" data-i18n="priceLabel">कीमत</span>
+                    <span class="booking-detail-value" id="bookingPrice">—</span>
+                </div>
+                <div class="booking-detail-row" id="bookingPriceTypeRow">
+                    <span class="booking-detail-label" data-i18n="priceType">प्राइस प्रकार</span>
+                    <span class="booking-detail-value" id="bookingPriceType">—</span>
+                </div>
+            </div>
+            <div class="booking-total-row">
+                <span class="booking-total-label" data-i18n="totalAmount">कुल राशि</span>
+                <span class="booking-total-amount" id="bookingTotalAmount">₹0</span>
+            </div>
+            <div class="booking-modal-actions">
+                <button class="booking-confirm-btn" id="bookingConfirmBtn" type="button" data-i18n="confirmBooking">बुकिंग कन्फर्म करें</button>
+                <button class="booking-cancel-btn" id="bookingCancelBtn" type="button" data-i18n="cancelBooking">रद्द करें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts: api first, then i18n, then app logic, then cashflow -->
+    <script src="api.js"></script>
     <script src="i18n.js"></script>
     <script src="app.js"></script>
     <script src="cashflow.js"></script>
