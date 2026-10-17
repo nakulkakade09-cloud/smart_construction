@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "dev:backend": "node backend/server.js",
     "backend": "cd backend && npm run dev",
     "test:backend": "cd backend && node test-flow.js"
   },
